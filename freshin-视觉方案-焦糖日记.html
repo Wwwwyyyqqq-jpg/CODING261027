@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发现freshin · 视觉方案「驼色日记」</title>
+<style>
+  /* ========== 设计令牌（唯一真源，改这里全站生效）========== */
+  :root {
+    /* 色板 · 暖调极简 */
+    --paper:  #F7F1E7;   /* 首页日记纸底 · 米白 */
+    --canvas: #FBF8F2;   /* 内页底 · 更浅一档 */
+    --card:   #FFFFFF;   /* 卡片 */
+    --line:   #EAE0D0;   /* 细线边框 */
+    --main:   #A9835B;   /* 风衣驼色 · 主色/按钮（Burberry trench 色系）*/
+    --main-d: #93704B;   /* 主色按下态 */
+    --ink:    #2F2924;   /* 墨色 · 主文字 */
+    --muted:  #7E705F;   /* 辅助文字（对比度≥4.5:1）*/
+    --soft:   #F3EBDC;   /* 点缀底 · 缩略图占位 */
+    --danger: #AE4E38;   /* 删除确认（暖砖红）*/
+
+    /* 字号（加大一档；px=HTML Demo / rpx=小程序）*/
+    --fs-hero: 24px;   /* 48rpx 首屏口号 */
+    --fs-title: 18px;  /* 36rpx 卡片标题 */
+    --fs-body: 15px;   /* 30rpx 正文 */
+    --fs-sub: 13px;    /* 26rpx 辅助 */
+    --fs-cap: 12px;    /* 24rpx 时间/标签 */
+
+    /* 圆角 */
+    --r-card: 12px;    /* 24rpx 卡片 */
+    --r-input: 10px;   /* 20rpx 输入框 */
+    --r-thumb: 8px;    /* 16rpx 缩略图 */
+    --r-modal: 14px;   /* 28rpx 弹窗 */
+    --r-pill: 999px;   /* 按钮/胶囊 */
+
+    /* 阴影（极简原则：全站无阴影，仅两处例外）*/
+    --sh-cta: 0 2px 10px rgba(169,131,91,.20);      /* 唯一 CTA 按钮 */
+    --sh-modal: 0 8px 32px rgba(47,41,36,.10);     /* 弹窗 */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #EFEAE1; color: var(--ink);
+    padding: 36px 20px 64px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+
+  .head { text-align: center; margin-bottom: 8px; }
+  .head h1 { font-size: 26px; letter-spacing: 3px; }
+  .head .tagline { margin-top: 10px; font-size: 14px; color: var(--muted); letter-spacing: 1px; }
+  .base { text-align: center; font-size: 12.5px; color: #9C9184; margin-bottom: 30px; }
+
+  .layout { display: grid; grid-template-columns: 400px 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  h2.sec { font-size: 17px; letter-spacing: 2px; margin: 0 0 14px; padding-left: 10px; border-left: 4px solid var(--main); }
+  .panel + .panel { margin-top: 26px; }
+
+  /* ===== 手机预览（首页 · 日记纸底）===== */
+  .phone {
+    border-radius: 28px; border: 10px solid #241F1B; overflow: hidden; position: relative;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg,  rgba(138,90,59,.022) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(138,90,59,.022) 0 1px, transparent 1px 4px),
+      radial-gradient(ellipse at 50% -10%, rgba(255,255,255,.55), transparent 55%);
+    box-shadow: 0 24px 48px rgba(47,41,36,.16);
+  }
+  .statusbar { display:flex; justify-content:space-between; padding: 14px 22px 4px; font-size: 12px; font-weight: 600; }
+  .navbar { display:flex; align-items:center; justify-content:center; height: 44px; position: relative; font-size: 16px; font-weight: 600; }
+  .capsule { position:absolute; right: 12px; top: 9px; width: 84px; height: 27px; border-radius: 14px; border: 1px solid var(--line); display:flex; align-items:center; justify-content:center; gap: 4px; }
+  .capsule i { width:4px; height:4px; border-radius:50%; background:var(--muted); }
+  .capsule b { transform: scale(1.3); color: var(--muted); font-weight: 400; }
+
+  /* 日记本意象：左侧装订虚线 + 今日日期 */
+  .diary-margin { position:absolute; top: 96px; bottom: 130px; left: 20px; border-left: 1.5px dashed rgba(138,90,59,.22); }
+  .diary-date { position:absolute; top: 106px; left: 34px; font-size: var(--fs-cap); color: var(--muted); letter-spacing: 2px; writing-mode: vertical-rl; }
+
+  .home-hero { text-align:center; padding: 64px 24px 54px; }
+  .home-hero .emoji { font-size: 44px; }
+  .home-hero .slogan { margin-top: 16px; font-size: var(--fs-hero); font-weight: 700; letter-spacing: 5px; color: var(--ink); }
+  .home-hero .sub { margin-top: 12px; font-size: var(--fs-sub); color: var(--muted); letter-spacing: 2px; }
+
+  .home-entry { display: flex; justify-content: flex-end; padding: 0 22px; margin-top: 4px; }
+  .entry-link { font-size: var(--fs-sub); color: var(--ink); padding-bottom: 3px; border-bottom: 1.5px solid var(--main); letter-spacing: 1px; }
+
+  .home-btn-wrap { display:flex; justify-content:center; padding: 44px 0 52px; }
+  .cta-circle {
+    width: 108px; height: 108px; border-radius: 50%;
+    background: var(--main); color: #fff;
+    font-family: "STXinwei", "KaiTi", "楷体", serif;   /* 魏体，缺失回退楷体 */
+    font-size: 26px; letter-spacing: 6px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: var(--sh-cta);
+  }
+  .homebar { position:absolute; bottom: 7px; left:50%; transform:translateX(-50%); width:118px; height:5px; border-radius:3px; background:rgba(47,41,36,.22); }
+
+  /* ===== 组件样张 ===== */
+  .sample-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 16px; }
+  .sample { background:#fff; border:1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .sample h3 { font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing:1px; margin-bottom: 12px; }
+
+  .ui-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px; }
+  .r-time { font-size: var(--fs-cap); color: var(--muted); letter-spacing: 1px; }
+  .r-title { margin-top: 6px; font-size: var(--fs-title); font-weight: 700; letter-spacing: 1px; }
+  .r-text { margin-top: 8px; font-size: var(--fs-body); color: #5C5142; line-height: 1.8;
+            display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  .thumbs { margin-top: 12px; display:flex; gap: 8px; }
+  .thumb { width:60px; height:60px; border-radius: var(--r-thumb); background: var(--soft);
+           display:flex; align-items:center; justify-content:center; font-size: 26px; }
+
+  .btn-main { height: 48px; border-radius: var(--r-pill); background: var(--main); color:#fff;
+              font-size: 17px; font-weight:600; letter-spacing: 6px; display:flex; align-items:center; justify-content:center; }
+  .btn-ghost { height: 44px; border-radius: var(--r-pill); border: 1.5px solid var(--main); color: var(--main);
+               font-size: 15px; letter-spacing: 2px; display:flex; align-items:center; justify-content:center; margin-top:10px; }
+
+  .field { display:flex; flex-direction:column; gap: 12px; }
+  .input-line { border:0; border-bottom: 1.5px solid var(--line); padding: 8px 2px; font-size: var(--fs-title); font-weight: 600; outline:0; }
+  .input-line:focus { border-color: var(--main); }
+  .input-box { border: 1.5px solid var(--line); border-radius: var(--r-input); padding: 12px 14px; font-size: var(--fs-body); outline: none; min-height: 84px; line-height: 1.7; }
+  .input-box:focus { border-color: var(--main); }
+
+  .toast-demo { background: rgba(47,41,36,.88); color:#fff; border-radius: 10px; padding: 12px 18px;
+                font-size: 14px; display:inline-block; letter-spacing:1px; }
+  .danger-demo { color: var(--danger); font-size: 14px; }
+  .tag-demo { display:inline-block; background: var(--soft); color:#6B5B45; border-radius: 999px; padding: 5px 14px; font-size: 13px; }
+
+  /* ===== 令牌表 ===== */
+  table { width:100%; border-collapse: collapse; background:#fff; border:1px solid var(--line); border-radius: 12px; overflow:hidden; font-size: 13px; }
+  th, td { padding: 10px 14px; text-align:left; border-bottom: 1px solid var(--line); }
+  th { background: var(--canvas); font-size: 12px; color: var(--muted); letter-spacing:1px; }
+  tr:last-child td { border-bottom: 0; }
+  td code { font-family: Consolas, monospace; font-size: 12.5px; color: var(--main-d); }
+  .dot { display:inline-block; width:14px; height:14px; border-radius:4px; border:1px solid rgba(0,0,0,.08); vertical-align:-2px; margin-right:8px; }
+  .type-demo { font-weight: 700; }
+  .foot { margin-top: 30px; text-align:center; font-size: 13px; color: var(--muted); line-height: 2; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>🌿 发现freshin · 视觉方案「驼色日记」</h1>
+    <div class="tagline">喜茶式极简骨架 × Burberry 风衣驼色 × 米白日记纸 —— 记录每一个美好</div>
+    <div class="base">设计立场：全站只有一种颜色主张（风衣驼色），其余交给留白、细线和大字号</div>
+  </div>
+
+  <div class="layout">
+    <!-- 左：首页完整预览 -->
+    <div>
+      <h2 class="sec">① 首页 · 米白日记纸底</h2>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>5G ▂▄▆ 86</span></div>
+        <div class="navbar">发现freshin<span class="capsule"><i></i><i></i><i></i><b>×</b></span></div>
+        <div class="diary-margin"></div>
+        <div class="diary-date">十一月四日 · 星期三</div>
+        <div class="home-entry"><span class="entry-link">宝藏库 →</span></div>
+        <div class="home-hero">
+          <div class="slogan">记录每一个美好</div>
+          <div class="sub">每次开心，都值得被留下来</div>
+        </div>
+        <div class="home-btn-wrap"><div class="cta-circle">记录</div></div>
+        <div class="homebar"></div>
+      </div>
+      <p style="margin-top:12px; font-size:12.5px; color:var(--muted); line-height:1.8">
+        日记感三处暗示：纸纹底（极淡交叉纹理）· 左侧装订虚线 · 竖排今日日期。全部低对比度，不抢极简气场。
+      </p>
+    </div>
+
+    <!-- 右：组件样张 + 令牌 -->
+    <div>
+      <div class="panel">
+        <h2 class="sec">② 组件样张（真实界面）</h2>
+        <div class="sample-grid">
+          <div class="sample">
+            <h3>记录卡片（宝藏库）</h3>
+            <div class="ui-card">
+              <div class="r-time">刚刚 · 2026-11-04 08:12</div>
+              <div class="r-title">楼下的晚霞</div>
+              <div class="r-text">下班路上抬头看到粉紫色的晚霞，整条街的人都停下来拍照。风很软，忽然觉得生活挺好的。</div>
+              <div class="thumbs"><div class="thumb">🌇</div><div class="thumb">🌆</div><div class="thumb">🌬️</div></div>
+            </div>
+          </div>
+          <div class="sample">
+            <h3>按钮体系</h3>
+            <div class="btn-main">保 存</div>
+            <div class="btn-ghost">＋ 再记一条</div>
+            <div style="margin-top:12px"><span class="tag-demo">剩 2 天 3 小时</span></div>
+          </div>
+          <div class="sample">
+            <h3>表单（下划线式 · 喜茶感）</h3>
+            <div class="field">
+              <input class="input-line" placeholder="输入标题" maxlength="20">
+              <div class="input-box" contenteditable="false" style="color:#9C9184">输入内容…（10–500 字）</div>
+            </div>
+          </div>
+          <div class="sample">
+            <h3>反馈与警示</h3>
+            <div><span class="toast-demo">已存入宝藏库 ✨</span></div>
+            <div style="margin-top:12px" class="danger-demo">彻底删除后无法恢复（删除确认用暖砖红）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="sec">③ 设计令牌 · 色板</h2>
+        <table>
+          <tr><th>令牌</th><th>值</th><th>用途</th></tr>
+          <tr><td><span class="dot" style="background:var(--paper)"></span>paper</td><td><code>#F7F1E7</code></td><td>首页日记纸底（米白）</td></tr>
+          <tr><td><span class="dot" style="background:var(--canvas)"></span>canvas</td><td><code>#FBF8F2</code></td><td>内页底色（记录/宝藏库/回收站）</td></tr>
+          <tr><td><span class="dot" style="background:var(--card)"></span>card</td><td><code>#FFFFFF</code></td><td>卡片、弹窗底</td></tr>
+          <tr><td><span class="dot" style="background:var(--line)"></span>line</td><td><code>#EAE0D0</code></td><td>细线边框（替代阴影）</td></tr>
+          <tr><td><span class="dot" style="background:var(--main)"></span>main</td><td><code>#A9835B</code></td><td>风衣驼色：大按钮/链接/选中态</td></tr>
+          <tr><td><span class="dot" style="background:var(--main-d)"></span>main-d</td><td><code>#93704B</code></td><td>主色按下态</td></tr>
+          <tr><td><span class="dot" style="background:var(--ink)"></span>ink</td><td><code>#2F2924</code></td><td>主文字（暖墨色）</td></tr>
+          <tr><td><span class="dot" style="background:var(--muted)"></span>muted</td><td><code>#7E705F</code></td><td>辅助文字（对比度≥4.5:1）</td></tr>
+          <tr><td><span class="dot" style="background:var(--soft)"></span>soft</td><td><code>#F0E6D6</code></td><td>点缀底/缩略图占位/标签</td></tr>
+          <tr><td><span class="dot" style="background:var(--danger)"></span>danger</td><td><code>#AE4E38</code></td><td>删除/彻底删除警示</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2 class="sec">④ 设计令牌 · 字号（加大一档）</h2>
+        <table>
+          <tr><th>层级</th><th>demo(px)</th><th>小程序(rpx)</th><th>字重/字距</th><th>示例</th></tr>
+          <tr><td>hero 口号</td><td><code>24px</code></td><td><code>48rpx</code></td><td>700 / 字距 10rpx</td><td class="type-demo" style="font-size:24px">记录每一个美好</td></tr>
+          <tr><td>卡片标题</td><td><code>18px</code></td><td><code>36rpx</code></td><td>700 / 字距 2rpx</td><td class="type-demo" style="font-size:18px">楼下的晚霞</td></tr>
+          <tr><td>正文</td><td><code>15px</code></td><td><code>30rpx</code></td><td>400 / 行高 1.8</td><td style="font-size:15px">风很软，忽然觉得生活挺好的</td></tr>
+          <tr><td>辅助说明</td><td><code>13px</code></td><td><code>26rpx</code></td><td>400</td><td style="font-size:13px; color:var(--muted)">每次开心，都值得被留下来</td></tr>
+          <tr><td>时间/标签</td><td><code>12px</code></td><td><code>24rpx</code></td><td>400 / muted</td><td style="font-size:12px; color:var(--muted)">刚刚 · 2026-11-04 08:12</td></tr>
+          <tr><td>主按钮</td><td><code>17–20px</code></td><td><code>34–40rpx</code></td><td>600 / 字距 8rpx<br>记录大按钮例外：魏体 52rpx</td><td style="font-size:17px; font-weight:600; color:var(--main)">保 存</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2 class="sec">⑤ 设计令牌 · 圆角与阴影</h2>
+        <table>
+          <tr><th>令牌</th><th>demo</th><th>小程序</th><th>用在哪</th></tr>
+          <tr><td>r-card</td><td><code>12px</code></td><td><code>24rpx</code></td><td>卡片（克制的喜茶式圆角）</td></tr>
+          <tr><td>r-input</td><td><code>10px</code></td><td><code>20rpx</code></td><td>输入框、缩略图容器</td></tr>
+          <tr><td>r-thumb</td><td><code>8px</code></td><td><code>16rpx</code></td><td>九宫格缩略图</td></tr>
+          <tr><td>r-modal</td><td><code>14px</code></td><td><code>28rpx</code></td><td>弹窗</td></tr>
+          <tr><td>r-pill</td><td colspan="2"><code>999px / 全圆角</code></td><td>按钮、胶囊入口</td></tr>
+          <tr><td>shadow 规则</td><td colspan="3">全站无阴影，卡片一律 1px <code>--line</code> 细线；仅两处例外：CTA 大按钮 <code>0 2px 10px rgba(138,90,59,.16)</code>、弹窗 <code>0 8px 32px rgba(47,41,36,.10)</code></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    立场说明：① 只保留一个颜色主张（Burberry 风衣驼色 #A9835B），信息层级靠字号与留白；② 日记感全部低对比度暗示（纸纹/装订线/竖排日期），不破坏极简；<br>
+    ③ 正文 #2F2924 × #F7F1E7 对比度 ≈ 11:1，辅助 #7E705F ≥ 4.5:1；驼底白字仅用于大号粗体按钮（≥3:1 达标）。<br>
+    ④ 「记录」大按钮专用魏体（Web 端：华文新魏/楷体回退；小程序端需 wx.loadFontFace 引入魏体字库，缺失回退楷体），制造手写日记的仪式感；已移除植物图标。<br>
+    确认后我把令牌刷进小程序原型 + HTML Demo。
+  </div>
+</div>
+</body>
+</html>

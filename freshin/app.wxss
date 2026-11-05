@@ -1,8 +1,8 @@
-/* 发现freshin 全局样式：奶油底色 + 珊瑚暖色 */
+/* 发现freshin · 奶油手写视觉令牌 v1.0（2026-11-05 定稿，规范见 PRD 8.1） */
 page {
-  background: #FFF9F0;
-  color: #3D3A38;
-  font-size: 28rpx;
+  background: #FBF6EC;
+  color: #453B30;
+  font-size: 30rpx;
   font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
 }
 
@@ -14,14 +14,19 @@ page {
 
 .card {
   background: #FFFFFF;
-  border-radius: 24rpx;
-  padding: 28rpx;
-  box-shadow: 0 6rpx 24rpx rgba(61, 58, 56, 0.06);
+  border-radius: 32rpx;
+  padding: 32rpx;
+  box-shadow: 0 12rpx 36rpx rgba(190, 170, 135, 0.14);
+}
+
+/* 手写感：口号/标题/按钮/入口 */
+.hand {
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "楷体", serif;
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #FF9A6B 0%, #FF6E7A 100%);
-  color: #FFFFFF;
-  border-radius: 40rpx;
+  background: #7A563B;
+  color: #FDF9F1;
+  border-radius: 36rpx;
   text-align: center;
 }

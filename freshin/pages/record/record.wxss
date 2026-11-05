@@ -3,8 +3,9 @@
 }
 
 .title-input {
-  font-size: 34rpx;
+  font-size: 38rpx;
   font-weight: 600;
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "楷体", serif;
 }
 
 .content-input {
@@ -15,20 +16,20 @@
 }
 
 .ph {
-  color: #C9C1B9;
+  color: #A9987F;
 }
 
 .counter {
   margin-top: 12rpx;
   text-align: right;
   font-size: 22rpx;
-  color: #B9B1A9;
+  color: #8C7A63;
 }
 
 .label {
   margin: 32rpx 8rpx 16rpx;
   font-size: 24rpx;
-  color: #8A8580;
+  color: #8C7A63;
 }
 
 .grid {
@@ -49,9 +50,9 @@
 
 .cell.add {
   background: #FFFFFF;
-  color: #C9C1B9;
+  color: #A9987F;
   font-size: 56rpx;
-  border: 2rpx dashed #D8D0C7;
+  border: 2rpx dashed #EFE5D4;
 }
 
 .video-cell {
@@ -82,8 +83,8 @@
   height: 140rpx;
   border-radius: 16rpx;
   background: #FFFFFF;
-  border: 2rpx dashed #D8D0C7;
-  color: #8A8580;
+  border: 2rpx dashed #EFE5D4;
+  color: #8C7A63;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -91,8 +92,9 @@
 
 .save-btn {
   margin-top: 56rpx;
-  height: 92rpx;
-  line-height: 92rpx;
-  font-size: 32rpx;
+  height: 96rpx;
+  line-height: 96rpx;
+  font-size: 38rpx;
   font-weight: 600;
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "楷体", serif;
 }

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发现freshin · 视觉风格对比</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #EFEEEA;
+    color: #2B2B28;
+    padding: 32px 20px 60px;
+  }
+  .head { text-align: center; margin-bottom: 28px; }
+  .head h1 { font-size: 24px; letter-spacing: 1px; }
+  .head p { margin-top: 8px; font-size: 13px; color: #8A8781; }
+
+  .grid {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px; align-items: start;
+  }
+
+  /* ===== 风格卡片（每套风格用 CSS 变量定义设计令牌）===== */
+  .style-card {
+    background: #FFFFFF; border-radius: 18px; padding: 20px;
+    box-shadow: 0 6px 24px rgba(43, 43, 40, .06);
+  }
+  .style-card.star { outline: 3px solid #5BAA75; outline-offset: 2px; }
+  .s-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .s-name { font-size: 18px; font-weight: 700; }
+  .s-badge {
+    font-size: 11px; color: #fff; background: #5BAA75;
+    padding: 3px 10px; border-radius: 10px;
+  }
+  .s-keywords { font-size: 12px; color: #9B9890; margin-bottom: 14px; }
+
+  /* 每套风格的令牌 */
+  .s-a { --bg:#F5FAF2; --card:#FFFFFF; --c1:#6FCF8E; --c2:#4CAF6D; --sec:#DCEFE0; --ink:#2F3B33; --muted:#8AA093; --radius:18px; --shadow:0 6px 18px rgba(76,175,109,.14); }
+  .s-b { --bg:#FFF9F0; --card:#FFFFFF; --c1:#FF9A6B; --c2:#FF6E7A; --sec:#FFE5D6; --ink:#3D3A38; --muted:#B9B1A9; --radius:16px; --shadow:0 6px 18px rgba(255,110,122,.14); }
+  .s-c { --bg:#FFF6F9; --card:#FFFFFF; --c1:#F2A7C3; --c2:#C97BA8; --sec:#F6E3F0; --ink:#4A3B45; --muted:#C0A9B8; --radius:22px; --shadow:0 6px 18px rgba(201,123,168,.14); }
+  .s-d { --bg:#FAFAF8; --card:#FFFFFF; --c1:#2A2A28; --c2:#2A2A28; --sec:#EDEDEA; --ink:#1C1C1A; --muted:#9B9B97; --radius:8px;  --shadow:0 1px 3px rgba(28,28,26,.08); }
+
+  /* 模拟手机屏 */
+  .phone {
+    background: var(--bg); border-radius: 22px; padding: 16px 14px 20px;
+    border: 1px solid rgba(0,0,0,.05);
+  }
+  .p-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .pill {
+    font-size: 11px; color: var(--c2); background: var(--card);
+    padding: 5px 11px; border-radius: 999px; box-shadow: var(--shadow);
+  }
+  .hero { text-align: center; padding: 26px 0 30px; }
+  .hero .emoji { font-size: 40px; }
+  .hero .slogan { margin-top: 10px; font-size: 19px; font-weight: 700; color: var(--ink); letter-spacing: 2px; }
+  .hero .sub { margin-top: 6px; font-size: 11px; color: var(--muted); }
+  .btn-wrap { display: flex; justify-content: center; margin-bottom: 18px; }
+  .record-btn {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    color: #fff; font-size: 18px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow);
+  }
+
+  .ui-card {
+    background: var(--card); border-radius: var(--radius);
+    padding: 13px; box-shadow: var(--shadow); margin-bottom: 10px;
+  }
+  .s-c .ui-card { border: 1.5px dashed var(--c1); box-shadow: none; }
+  .s-d .ui-card { border: 1px solid #E5E5E1; }
+  .r-time { font-size: 10px; color: var(--muted); }
+  .r-title { margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .r-text {
+    margin-top: 4px; font-size: 11px; color: var(--muted); line-height: 1.6;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .thumbs { margin-top: 9px; display: flex; gap: 6px; }
+  .thumb {
+    width: 52px; height: 52px; border-radius: calc(var(--radius)/2.2);
+    background: var(--sec); display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .save-btn {
+    height: 40px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    color: #fff; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .s-d .save-btn { border-radius: var(--radius); }
+
+  /* 色板 */
+  .palette { margin-top: 14px; display: flex; gap: 6px; }
+  .swatch { flex: 1; text-align: center; }
+  .swatch .dot { height: 34px; border-radius: 10px; border: 1px solid rgba(0,0,0,.06); }
+  .swatch .hex { margin-top: 5px; font-size: 9.5px; color: #9B9890; font-family: Consolas, monospace; }
+  .tokens {
+    margin-top: 12px; font-size: 11.5px; color: #6E6B65; line-height: 1.8;
+    background: #F7F6F3; border-radius: 10px; padding: 10px 12px;
+  }
+  .foot { max-width: 1280px; margin: 28px auto 0; text-align: center; font-size: 12.5px; color: #8A8781; line-height: 2; }
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>🌿 发现freshin · 视觉风格对比</h1>
+  <p>四套风格 × 你的真实界面（首屏 / 记录卡片 / 保存按钮）· 选一套告诉我编号</p>
+</div>
+
+<div class="grid">
+
+  <!-- A 清新自然系（重点） -->
+  <div class="style-card s-a star">
+    <div class="s-head"><span class="s-name">A · 清新自然「叶隙晨光」</span><span class="s-badge">你的偏好 · 重点打磨</span></div>
+    <div class="s-keywords">奶绿底色 / 叶绿渐变 / 氧气感 / 呼应品牌 🌿 / 圆角适中</div>
+    <div class="phone">
+      <div class="p-row"><span class="pill">宝藏库 ›</span></div>
+      <div class="hero">
+        <div class="emoji">🌿</div>
+        <div class="slogan">记录每一个美好</div>
+        <div class="sub">每次开心，都值得被留下来</div>
+      </div>
+      <div class="btn-wrap"><div class="record-btn">记录</div></div>
+      <div class="ui-card">
+        <div class="r-time">刚刚 · 2026-11-03 08:12</div>
+        <div class="r-title">楼下的晚霞</div>
+        <div class="r-text">下班路上抬头看到粉紫色的晚霞，整条街的人都停下来拍照。风很软，忽然觉得生活挺好的。</div>
+        <div class="thumbs"><div class="thumb">🌇</div><div class="thumb">🌆</div><div class="thumb">🌬️</div></div>
+      </div>
+      <div class="save-btn">保存</div>
+    </div>
+    <div class="palette">
+      <div class="swatch"><div class="dot" style="background:#F5FAF2"></div><div class="hex">F5FAF2 底</div></div>
+      <div class="swatch"><div class="dot" style="background:#6FCF8E"></div><div class="hex">6FCF8E</div></div>
+      <div class="swatch"><div class="dot" style="background:#4CAF6D"></div><div class="hex">4CAF6D</div></div>
+      <div class="swatch"><div class="dot" style="background:#DCEFE0"></div><div class="hex">DCEFE0 缀</div></div>
+      <div class="swatch"><div class="dot" style="background:#2F3B33"></div><div class="hex">2F3B33 字</div></div>
+    </div>
+    <div class="tokens">圆角 18px · 阴影带绿调（ rgba(76,175,109,.14) ）· 文字墨绿灰 · 大按钮绿渐变，像一片叶子</div>
+  </div>
+
+  <!-- B 暖色治愈系（现原型） -->
+  <div class="style-card s-b">
+    <div class="s-head"><span class="s-name">B · 暖色治愈「落日珊瑚」</span></div>
+    <div class="s-keywords">奶油底 / 珊瑚渐变 / 温暖拥抱感 / 现在原型的配色</div>
+    <div class="phone">
+      <div class="p-row"><span class="pill">宝藏库 ›</span></div>
+      <div class="hero">
+        <div class="emoji">🌿</div>
+        <div class="slogan">记录每一个美好</div>
+        <div class="sub">每次开心，都值得被留下来</div>
+      </div>
+      <div class="btn-wrap"><div class="record-btn">记录</div></div>
+      <div class="ui-card">
+        <div class="r-time">刚刚 · 2026-11-03 08:12</div>
+        <div class="r-title">楼下的晚霞</div>
+        <div class="r-text">下班路上抬头看到粉紫色的晚霞，整条街的人都停下来拍照。风很软，忽然觉得生活挺好的。</div>
+        <div class="thumbs"><div class="thumb">🌇</div><div class="thumb">🌆</div><div class="thumb">🌬️</div></div>
+      </div>
+      <div class="save-btn">保存</div>
+    </div>
+    <div class="palette">
+      <div class="swatch"><div class="dot" style="background:#FFF9F0"></div><div class="hex">FFF9F0 底</div></div>
+      <div class="swatch"><div class="dot" style="background:#FF9A6B"></div><div class="hex">FF9A6B</div></div>
+      <div class="swatch"><div class="dot" style="background:#FF6E7A"></div><div class="hex">FF6E7A</div></div>
+      <div class="swatch"><div class="dot" style="background:#FFE5D6"></div><div class="hex">FFE5D6 缀</div></div>
+      <div class="swatch"><div class="dot" style="background:#3D3A38"></div><div class="hex">3D3A38 字</div></div>
+    </div>
+    <div class="tokens">圆角 16px · 阴影珊瑚调 · 大按钮像一颗小太阳，情绪价值最直接</div>
+  </div>
+
+  <!-- C 柔和手账系 -->
+  <div class="style-card s-c">
+    <div class="s-head"><span class="s-name">C · 柔和手账「奶油莓果」</span></div>
+    <div class="s-keywords">粉奶油底 / 莓果粉紫 / 虚线贴纸感 / 像一本少女日记</div>
+    <div class="phone">
+      <div class="p-row"><span class="pill">宝藏库 ›</span></div>
+      <div class="hero">
+        <div class="emoji">🌿</div>
+        <div class="slogan">记录每一个美好</div>
+        <div class="sub">每次开心，都值得被留下来</div>
+      </div>
+      <div class="btn-wrap"><div class="record-btn">记录</div></div>
+      <div class="ui-card">
+        <div class="r-time">刚刚 · 2026-11-03 08:12</div>
+        <div class="r-title">楼下的晚霞</div>
+        <div class="r-text">下班路上抬头看到粉紫色的晚霞，整条街的人都停下来拍照。风很软，忽然觉得生活挺好的。</div>
+        <div class="thumbs"><div class="thumb">🌇</div><div class="thumb">🌆</div><div class="thumb">🌬️</div></div>
+      </div>
+      <div class="save-btn">保存</div>
+    </div>
+    <div class="palette">
+      <div class="swatch"><div class="dot" style="background:#FFF6F9"></div><div class="hex">FFF6F9 底</div></div>
+      <div class="swatch"><div class="dot" style="background:#F2A7C3"></div><div class="hex">F2A7C3</div></div>
+      <div class="swatch"><div class="dot" style="background:#C97BA8"></div><div class="hex">C97BA8</div></div>
+      <div class="swatch"><div class="dot" style="background:#F6E3F0"></div><div class="hex">F6E3F0 缀</div></div>
+      <div class="swatch"><div class="dot" style="background:#4A3B45"></div><div class="hex">4A3B45 字</div></div>
+    </div>
+    <div class="tokens">圆角最大 22px · 卡片虚线描边像贴纸 · 与「私密日记」心智最贴合，但甜度偏高、部分男性用户会排斥</div>
+  </div>
+
+  <!-- D 极简性冷淡 -->
+  <div class="style-card s-d">
+    <div class="s-head"><span class="s-name">D · 极简克制「留白墨色」</span></div>
+    <div class="s-keywords">大面积留白 / 黑白灰 / 细线边框 / 安静高级</div>
+    <div class="phone">
+      <div class="p-row"><span class="pill">宝藏库 ›</span></div>
+      <div class="hero">
+        <div class="emoji">🌿</div>
+        <div class="slogan">记录每一个美好</div>
+        <div class="sub">每次开心，都值得被留下来</div>
+      </div>
+      <div class="btn-wrap"><div class="record-btn">记录</div></div>
+      <div class="ui-card">
+        <div class="r-time">刚刚 · 2026-11-03 08:12</div>
+        <div class="r-title">楼下的晚霞</div>
+        <div class="r-text">下班路上抬头看到粉紫色的晚霞，整条街的人都停下来拍照。风很软，忽然觉得生活挺好的。</div>
+        <div class="thumbs"><div class="thumb">🌇</div><div class="thumb">🌆</div><div class="thumb">🌬️</div></div>
+      </div>
+      <div class="save-btn">保存</div>
+    </div>
+    <div class="palette">
+      <div class="swatch"><div class="dot" style="background:#FAFAF8"></div><div class="hex">FAFAF8 底</div></div>
+      <div class="swatch"><div class="dot" style="background:#2A2A28"></div><div class="hex">2A2A28 主</div></div>
+      <div class="swatch"><div class="dot" style="background:#EDEDEA"></div><div class="hex">EDEDEA 缀</div></div>
+      <div class="swatch"><div class="dot" style="background:#9B9B97"></div><div class="hex">9B9B97 辅</div></div>
+      <div class="swatch"><div class="dot" style="background:#1C1C1A"></div><div class="hex">1C1C1A 字</div></div>
+    </div>
+    <div class="tokens">圆角最小 8px · 几乎无阴影、细边框替代 · 最高级安静，但「美好感/温度」最弱，与产品情绪有点疏离</div>
+  </div>
+
+</div>
+
+<div class="foot">
+  选中后：我把该风格展开为完整设计规范（色板/字号/圆角/阴影/组件样式），并同步应用到小程序原型与 HTML Demo。<br>
+  也可以混搭，例如「A 的底色 + B 的按钮」——直接说想法即可。
+</div>
+</body>
+</html>

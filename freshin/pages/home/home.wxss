@@ -1,3 +1,4 @@
+/* 首屏 · 奶油手写 v1.0：口号居中 + 232rpx 正圆按钮贴底 */
 .page {
   min-height: 100vh;
   display: flex;
@@ -8,16 +9,15 @@
 .entry-row {
   display: flex;
   justify-content: flex-end;
-  padding: 24rpx 8rpx 0;
+  padding: 24rpx 32rpx 0;
 }
 
 .nav-entry {
-  font-size: 26rpx;
-  color: #FF6E7A;
-  background: #FFFFFF;
-  padding: 12rpx 26rpx;
-  border-radius: 32rpx;
-  box-shadow: 0 4rpx 16rpx rgba(61, 58, 56, 0.06);
+  font-size: 30rpx;
+  color: #453B30;
+  padding-bottom: 6rpx;
+  border-bottom: 3rpx solid #C9A886;
+  letter-spacing: 4rpx;
 }
 
 .hero {
@@ -28,40 +28,43 @@
   justify-content: center;
 }
 
-.hero-emoji {
-  font-size: 100rpx;
-  margin-bottom: 28rpx;
+.hero-slogan {
+  font-size: 60rpx;
+  letter-spacing: 12rpx;
+  color: #453B30;
 }
 
-.hero-slogan {
-  font-size: 46rpx;
-  font-weight: 600;
+.squiggle {
+  margin-top: 10rpx;
+  color: #C9A886;
+  font-size: 30rpx;
   letter-spacing: 4rpx;
 }
 
 .hero-sub {
-  margin-top: 18rpx;
-  color: #A29A93;
+  margin-top: 28rpx;
+  color: #8C7A63;
   font-size: 26rpx;
+  letter-spacing: 6rpx;
 }
 
 .footer {
-  padding: 0 40rpx 90rpx;
+  padding: 0 40rpx 96rpx;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  justify-content: center;
 }
 
 .record-btn {
-  width: 220rpx;
-  height: 220rpx;
+  width: 232rpx;
+  height: 232rpx;
   border-radius: 50%;
-  background: linear-gradient(135deg, #FF9A6B 0%, #FF6E7A 100%);
-  color: #FFFFFF;
-  font-size: 42rpx;
-  font-weight: 600;
+  background: #7A563B;
+  color: #FDF9F1;
+  font-size: 48rpx;
+  letter-spacing: 12rpx;
+  padding-left: 12rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 44rpx rgba(255, 110, 122, 0.35);
+  box-shadow: 0 16rpx 44rpx rgba(122, 86, 59, 0.24);
 }

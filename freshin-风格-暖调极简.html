@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发现freshin · 暖调极简（喜茶式）</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #F2EFEA;
+    color: #332C26;
+    padding: 32px 20px 60px;
+  }
+  .head { text-align: center; margin-bottom: 26px; }
+  .head h1 { font-size: 24px; letter-spacing: 2px; }
+  .head p { margin-top: 8px; font-size: 13px; color: #9A8F85; }
+
+  .grid {
+    max-width: 1080px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px; align-items: start;
+  }
+  .style-card { background: #FFFFFF; border-radius: 16px; padding: 20px; border: 1px solid #EFE9E1; }
+  .s-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .s-name { font-size: 18px; font-weight: 700; }
+  .s-badge { font-size: 11px; color: #fff; background: #8A5A3B; padding: 3px 10px; border-radius: 10px; }
+  .s-badge.t { background: #BE6A4A; }
+  .s-keywords { font-size: 12px; color: #9A8F85; margin-bottom: 14px; }
+
+  /* 暖调极简令牌（两个变体只差主色） */
+  .e1 { --bg:#FAF7F2; --card:#FFFFFF; --main:#8A5A3B; --line:#EFE9E1; --soft:#F1EBE3; --ink:#332C26; --muted:#9A8F85; }
+  .e2 { --bg:#FAF6F1; --card:#FFFFFF; --main:#BE6A4A; --line:#F0E7DF; --soft:#F5EBE4; --ink:#3A2E28; --muted:#A08D80; }
+
+  .phone { background: var(--bg); border-radius: 20px; padding: 18px 16px 22px; border: 1px solid var(--line); }
+  .p-row { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+  .pill {
+    font-size: 13px; color: var(--ink); background: transparent;
+    padding: 6px 2px; border-bottom: 1.5px solid var(--main);
+  }
+  .hero { text-align: center; padding: 34px 0 34px; }
+  .hero .emoji { font-size: 40px; }
+  .hero .slogan { margin-top: 12px; font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: 4px; }
+  .hero .sub { margin-top: 10px; font-size: 13px; color: var(--muted); letter-spacing: 2px; }
+  .btn-wrap { display: flex; justify-content: center; margin-bottom: 22px; }
+  .record-btn {
+    width: 104px; height: 104px; border-radius: 50%;
+    background: var(--main); color: #fff; font-size: 20px; font-weight: 600; letter-spacing: 3px;
+    display: flex; align-items: center; justify-content: center;
+    border: none; box-shadow: none;
+  }
+
+  .ui-card {
+    background: var(--card); border-radius: 12px; border: 1px solid var(--line);
+    padding: 16px; margin-bottom: 12px;
+  }
+  .r-time { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  .r-title { margin-top: 6px; font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: 1px; }
+  .r-text {
+    margin-top: 8px; font-size: 14px; color: #6B6055; line-height: 1.8;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .thumbs { margin-top: 12px; display: flex; gap: 8px; }
+  .thumb {
+    width: 58px; height: 58px; border-radius: 8px; background: var(--soft);
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+  }
+  .save-btn {
+    height: 48px; border-radius: 999px; background: var(--main);
+    color: #fff; font-size: 16px; font-weight: 600; letter-spacing: 4px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .palette { margin-top: 16px; display: flex; gap: 6px; }
+  .swatch { flex: 1; text-align: center; }
+  .swatch .dot { height: 34px; border-radius: 8px; border: 1px solid rgba(0,0,0,.06); }
+  .swatch .hex { margin-top: 5px; font-size: 9.5px; color: #9A8F85; font-family: Consolas, monospace; }
+  .tokens {
+    margin-top: 12px; font-size: 11.5px; color: #6B6055; line-height: 1.8;
+    background: #F7F4EF; border-radius: 8px; padding: 10px 12px;
+  }
+  .foot { max-width: 1080px; margin: 26px auto 0; text-align: center; font-size: 12.5px; color: #9A8F85; line-height: 2; }
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>🌿 发现freshin · 暖调极简</h1>
+  <p>喜茶式极简骨架：大留白 / 细线边框 / 无阴影 / 大字号 —— 只把冷黑白换成了暖奶油色系，两个变体选点缀主色</p>
+</div>
+
+<div class="grid">
+
+  <!-- E1 焦糖拿铁 -->
+  <div class="style-card e1">
+    <div class="s-head"><span class="s-name">E1 · 焦糖拿铁</span><span class="s-badge">沉稳百搭</span></div>
+    <div class="s-keywords">奶白底 + 焦糖棕主色 / 安静高级但暖 / 最贴近喜茶黑白感的暖化版</div>
+    <div class="phone">
+      <div class="p-row"><span class="pill">宝藏库 →</span></div>
+      <div class="hero">
+        <div class="emoji">🌿</div>
+        <div class="slogan">记录每一个美好</div>
+        <div class="sub">每次开心，都值得被留下来</div>
+      </div>
+      <div class="btn-wrap"><div class="record-btn">记录</div></div>
+      <div class="ui-card">
+        <div class="r-time">刚刚 · 2026-11-04 08:12</div>
+        <div class="r-title">楼下的晚霞</div>
+        <div class="r-text">下班路上抬头看到粉紫色的晚霞，整条街的人都停下来拍照。风很软，忽然觉得生活挺好的。</div>
+        <div class="thumbs"><div class="thumb">🌇</div><div class="thumb">🌆</div><div class="thumb">🌬️</div></div>
+      </div>
+      <div class="save-btn">保 存</div>
+    </div>
+    <div class="palette">
+      <div class="swatch"><div class="dot" style="background:#FAF7F2"></div><div class="hex">FAF7F2 底</div></div>
+      <div class="swatch"><div class="dot" style="background:#8A5A3B"></div><div class="hex">8A5A3B 主</div></div>
+      <div class="swatch"><div class="dot" style="background:#F1EBE3"></div><div class="hex">F1EBE3 缀</div></div>
+      <div class="swatch"><div class="dot" style="background:#332C26"></div><div class="hex">332C26 字</div></div>
+      <div class="swatch"><div class="dot" style="background:#9A8F85"></div><div class="hex">9A8F85 辅</div></div>
+    </div>
+    <div class="tokens">无阴影、细线边框替代 · 圆角 12px（克制）· 标题 18px / 正文 14px（大一号）· 按钮 20px 大圆纯色无渐变</div>
+  </div>
+
+  <!-- E2 赤陶暖橘 -->
+  <div class="style-card e2">
+    <div class="s-head"><span class="s-name">E2 · 赤陶暖橘</span><span class="s-badge t">温度更高</span></div>
+    <div class="s-keywords">奶油底 + 赤陶橘主色 / 极简骨架不变，但更有"美好瞬间"的热度</div>
+    <div class="phone">
+      <div class="p-row"><span class="pill">宝藏库 →</span></div>
+      <div class="hero">
+        <div class="emoji">🌿</div>
+        <div class="slogan">记录每一个美好</div>
+        <div class="sub">每次开心，都值得被留下来</div>
+      </div>
+      <div class="btn-wrap"><div class="record-btn">记录</div></div>
+      <div class="ui-card">
+        <div class="r-time">刚刚 · 2026-11-04 08:12</div>
+        <div class="r-title">楼下的晚霞</div>
+        <div class="r-text">下班路上抬头看到粉紫色的晚霞，整条街的人都停下来拍照。风很软，忽然觉得生活挺好的。</div>
+        <div class="thumbs"><div class="thumb">🌇</div><div class="thumb">🌆</div><div class="thumb">🌬️</div></div>
+      </div>
+      <div class="save-btn">保 存</div>
+    </div>
+    <div class="palette">
+      <div class="swatch"><div class="dot" style="background:#FAF6F1"></div><div class="hex">FAF6F1 底</div></div>
+      <div class="swatch"><div class="dot" style="background:#BE6A4A"></div><div class="hex">BE6A4A 主</div></div>
+      <div class="swatch"><div class="dot" style="background:#F5EBE4"></div><div class="hex">F5EBE4 缀</div></div>
+      <div class="swatch"><div class="dot" style="background:#3A2E28"></div><div class="hex">3A2E28 字</div></div>
+      <div class="swatch"><div class="dot" style="background:#A08D80"></div><div class="hex">A08D80 辅</div></div>
+    </div>
+    <div class="tokens">骨架与 E1 完全相同，只换主色 · 赤陶橘比焦糖棕更亮眼，按钮存在感更强</div>
+  </div>
+
+</div>
+
+<div class="foot">
+  喜茶式三件套都保留了：① 大留白 + 细线边框、② 纯色按钮（无渐变无阴影）、③ 克制圆角；<br>
+  暖化三件事：④ 冷白底 → 奶油底，⑤ 纯黑 → 暖棕黑，⑥ 字号整体大一号。选 E1 / E2 或说混搭（如 E1 底 + E2 按钮）。
+</div>
+</body>
+</html>

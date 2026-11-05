@@ -7,10 +7,10 @@
     "pages/recycle/recycle"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#FFF9F0",
+    "navigationBarBackgroundColor": "#FBF6EC",
     "navigationBarTitleText": "发现freshin",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#FFF9F0"
+    "backgroundColor": "#FBF6EC"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"

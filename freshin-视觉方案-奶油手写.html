@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发现freshin · 视觉方案「奶油手写」</title>
+<style>
+  /* ========== 设计令牌（唯一真源）========== */
+  :root {
+    /* 色板 · 奶油手写 · 慵懒高级 */
+    --cream:  #FBF6EC;   /* 奶油底（全站统一）*/
+    --card:   #FFFFFF;   /* 卡片 */
+    --ink:    #453B30;   /* 主文字 · 深暖棕 */
+    --muted:  #8C7A63;   /* 辅助文字（≥4.5:1）*/
+    --main:   #7A563B;   /* 深焦糖 · 主按钮/强调（暖化20%）*/
+    --accent: #C9A886;   /* 浅驼 · 下划线/装饰/标签描边 */
+    --soft:   #F5EDDE;   /* 点缀底 · 缩略图占位 */
+    --line:   #EFE5D4;   /* 细线 */
+    --danger: #B05C43;   /* 删除警示 · 淡砖 */
+
+    /* 字体 */
+    --f-hand: "STKaiti", "KaiTi", "楷体", "Songti SC", serif;          /* 手写感：口号/按钮/大标题 */
+    --f-serif: Georgia, "Times New Roman", "Songti SC", serif;        /* 英文标识 · 斜体高级感 */
+    --f-body: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+
+    /* 字号（保持加大档）*/
+    --fs-hero: 30px;  --fs-title: 19px; --fs-body: 15px; --fs-sub: 13px; --fs-cap: 12px;
+
+    /* 圆角（比喜茶版更圆一点，更慵懒）*/
+    --r-card: 16px; --r-thumb: 10px; --r-input: 12px; --r-modal: 18px; --r-btn: 18px;
+
+    /* 阴影（奶油风允许柔焦暖阴影）*/
+    --sh-card: 0 6px 18px rgba(190,170,135,.14);
+    --sh-cta:  0 8px 22px rgba(122,86,59,.24);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#F1EBDF; color:var(--ink); font-family:var(--f-body); padding:36px 20px 64px; }
+  .wrap { max-width:1180px; margin:0 auto; }
+  .head { text-align:center; margin-bottom:30px; }
+  .head .brand { font-family:var(--f-serif); font-style:italic; font-size:30px; color:var(--main); }
+  .head h1 { margin-top:6px; font-family:var(--f-hand); font-size:24px; letter-spacing:4px; }
+  .head p { margin-top:8px; font-size:13px; color:var(--muted); letter-spacing:1px; }
+
+  .layout { display:grid; grid-template-columns:400px 1fr; gap:28px; align-items:start; }
+  @media (max-width:900px){ .layout{ grid-template-columns:1fr; } }
+  h2.sec { font-size:16px; letter-spacing:2px; margin:0 0 14px; padding-left:10px; border-left:4px solid var(--accent); }
+  .panel + .panel { margin-top:26px; }
+
+  /* ===== 手机预览 ===== */
+  .phone { height: 660px; border-radius:30px; border:10px solid #262019; overflow:hidden; position:relative;
+           background:var(--cream); box-shadow:0 24px 48px rgba(69,59,48,.18); }
+  .statusbar { display:flex; justify-content:space-between; padding:14px 22px 4px; font-size:12px; font-weight:600; }
+  .navbar { display:flex; align-items:center; justify-content:center; height:44px; position:relative;
+            font-family:var(--f-serif); font-style:italic; font-size:17px; color:var(--main); }
+  .capsule { position:absolute; right:12px; top:9px; width:84px; height:27px; border-radius:14px;
+             border:1px solid var(--line); display:flex; align-items:center; justify-content:center; gap:4px; }
+  .capsule i { width:4px; height:4px; border-radius:50%; background:var(--muted); }
+  .capsule b { transform:scale(1.3); color:var(--muted); font-weight:400; }
+
+  .home-entry { display:flex; justify-content:flex-end; padding:0 22px; margin-top:6px; }
+  .entry-link { font-family:var(--f-hand); font-size:15px; color:var(--ink);
+                padding-bottom:2px; border-bottom:1.5px solid var(--accent); letter-spacing:2px; }
+
+  .home-hero { text-align:center; padding:104px 24px 40px; }
+  .home-hero .slogan { margin-top:0; font-family:var(--f-hand); font-size:var(--fs-hero);
+                       font-weight:400; letter-spacing:6px; color:var(--ink); }
+  .squiggle { display:block; margin:6px auto 0; }
+  .home-hero .sub { margin-top:14px; font-size:var(--fs-sub); color:var(--muted); letter-spacing:3px; }
+
+  .home-btn-wrap { position:absolute; left:0; right:0; bottom:44px; display:flex; justify-content:center; }
+  .cta-circle {
+    width:116px; height:116px; border-radius:50%; background:var(--main); color:#FDF9F1;
+    font-family:var(--f-hand); font-size:24px; letter-spacing:6px; padding-left:6px;
+    display:flex; align-items:center; justify-content:center; box-shadow:var(--sh-cta);
+  }
+
+  .diary-date { display:none; }
+
+  .homebar { position:absolute; bottom:7px; left:50%; transform:translateX(-50%);
+             width:118px; height:5px; border-radius:3px; background:rgba(69,59,48,.2); }
+
+  /* ===== 组件样张 ===== */
+  .sample-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+  .sample { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .sample h3 { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:1px; margin-bottom:12px; }
+
+  .ui-card { background:var(--card); border-radius:var(--r-card); padding:18px; box-shadow:var(--sh-card); }
+  .r-time { font-size:var(--fs-cap); color:var(--muted); letter-spacing:1px; }
+  .r-title { margin-top:6px; font-family:var(--f-hand); font-size:var(--fs-title); letter-spacing:2px; }
+  .r-text { margin-top:8px; font-size:var(--fs-body); color:#5C5142; line-height:1.8;
+            display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  .thumbs { margin-top:12px; display:flex; gap:8px; }
+  .thumb { width:60px; height:60px; border-radius:var(--r-thumb); background:var(--soft);
+           display:flex; align-items:center; justify-content:center; font-size:26px; }
+
+  .btn-main { height:50px; border-radius:var(--r-btn); background:var(--main); color:#FDF9F1;
+              font-family:var(--f-hand); font-size:19px; letter-spacing:8px;
+              display:flex; align-items:center; justify-content:center; box-shadow:var(--sh-cta); }
+  .btn-ghost { height:44px; border-radius:var(--r-btn); border:1.5px solid var(--accent); color:var(--main);
+               font-family:var(--f-hand); font-size:16px; letter-spacing:3px;
+               display:flex; align-items:center; justify-content:center; margin-top:10px; }
+
+  .input-line { border:0; border-bottom:1.5px solid var(--line); padding:8px 2px;
+                font-family:var(--f-hand); font-size:19px; outline:0; }
+  .input-box { border:1.5px solid var(--line); border-radius:var(--r-input); padding:12px 14px;
+               font-size:var(--fs-body); outline:none; min-height:84px; line-height:1.7; color:#A9987F; }
+
+  .toast-demo { background:rgba(69,59,48,.9); color:#FDF9F1; border-radius:10px; padding:12px 18px;
+                font-size:14px; display:inline-block; letter-spacing:1px; }
+  .danger-demo { color:var(--danger); font-size:14px; }
+  .tag-demo { display:inline-block; background:var(--soft); color:#6E5F4E; border:1px solid var(--accent);
+              border-radius:999px; padding:5px 14px; font-family:var(--f-hand); font-size:14px; letter-spacing:1px; }
+
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line);
+          border-radius:12px; overflow:hidden; font-size:13px; }
+  th, td { padding:10px 14px; text-align:left; border-bottom:1px solid var(--line); }
+  th { background:#FBF6EC; font-size:12px; color:var(--muted); letter-spacing:1px; }
+  tr:last-child td { border-bottom:0; }
+  td code { font-family:Consolas,monospace; font-size:12.5px; color:var(--main); }
+  .dot { display:inline-block; width:14px; height:14px; border-radius:4px; border:1px solid rgba(0,0,0,.08);
+         vertical-align:-2px; margin-right:8px; }
+  .foot { margin-top:30px; text-align:center; font-size:13px; color:var(--muted); line-height:2; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="brand">freshin.</div>
+    <h1>视觉方案 · 奶油手写</h1>
+    <p>奶油底 × 手写楷体 × 深奶咖 —— 慵懒，但克制的高级</p>
+  </div>
+
+  <div class="layout">
+    <!-- 左：首页预览 -->
+    <div>
+      <h2 class="sec">① 首页 · 奶油底</h2>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>5G ▂▄▆ 86</span></div>
+        <div class="navbar">freshin.<span class="capsule"><i></i><i></i><i></i><b>×</b></span></div>
+        <div class="home-entry"><span class="entry-link">宝藏库</span></div>
+        <div class="home-hero">
+          <div class="slogan">记录每一个美好</div>
+          <svg class="squiggle" width="180" height="12" viewBox="0 0 180 12" fill="none">
+            <path d="M3 8 C 30 2, 55 11, 90 6 S 150 2, 177 7" stroke="#C9A886" stroke-width="2.2"
+                  stroke-linecap="round" opacity=".9"/>
+          </svg>
+          <div class="sub">每次开心，都值得被留下来</div>
+        </div>
+        <div class="home-btn-wrap"><div class="cta-circle">记录</div></div>
+        <div class="homebar"></div>
+      </div>
+      <p style="margin-top:12px; font-size:12.5px; color:var(--muted); line-height:1.8">
+        手写感三处：楷体口号与按钮、导航栏衬线斜体标识、手绘波浪下划线。奶油底 + 低饱和深焦糖 = 慵懒不甜腻。
+      </p>
+    </div>
+
+    <!-- 右：样张 + 令牌 -->
+    <div>
+      <div class="panel">
+        <h2 class="sec">② 组件样张</h2>
+        <div class="sample-grid">
+          <div class="sample">
+            <h3>记录卡片（楷体标题）</h3>
+            <div class="ui-card">
+              <div class="r-time">刚刚 · 2026-11-05 08:12</div>
+              <div class="r-title">楼下的晚霞</div>
+              <div class="r-text">下班路上抬头看到粉紫色的晚霞，整条街的人都停下来拍照。风很软，忽然觉得生活挺好的。</div>
+              <div class="thumbs"><div class="thumb">🌇</div><div class="thumb">🌆</div><div class="thumb">🌬️</div></div>
+            </div>
+          </div>
+          <div class="sample">
+            <h3>按钮与标签</h3>
+            <div class="btn-main">保存</div>
+            <div class="btn-ghost">再记一条</div>
+            <div style="margin-top:12px"><span class="tag-demo">剩 2 天 3 小时</span></div>
+          </div>
+          <div class="sample">
+            <h3>表单（手写标题）</h3>
+            <input class="input-line" placeholder="输入标题" maxlength="20">
+            <div class="input-box" style="margin-top:12px; color:#A9987F">输入内容…（10–500 字）</div>
+          </div>
+          <div class="sample">
+            <h3>反馈与警示</h3>
+            <div><span class="toast-demo">已存入宝藏库 ✨</span></div>
+            <div style="margin-top:12px" class="danger-demo">彻底删除后无法恢复</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="sec">③ 色板令牌</h2>
+        <table>
+          <tr><th>令牌</th><th>值</th><th>用途</th></tr>
+          <tr><td><span class="dot" style="background:var(--cream)"></span>cream</td><td><code>#FBF6EC</code></td><td>全站奶油底</td></tr>
+          <tr><td><span class="dot" style="background:var(--card)"></span>card</td><td><code>#FFFFFF</code></td><td>卡片（柔焦暖阴影）</td></tr>
+          <tr><td><span class="dot" style="background:var(--ink)"></span>ink</td><td><code>#453B30</code></td><td>主文字 · 深暖棕</td></tr>
+          <tr><td><span class="dot" style="background:var(--muted)"></span>muted</td><td><code>#8C7A63</code></td><td>辅助文字（≥4.5:1）</td></tr>
+          <tr><td><span class="dot" style="background:var(--main)"></span>main</td><td><code>#7A563B</code></td><td>深焦糖 · 主按钮/强调（白字≈6.5:1）</td></tr>
+          <tr><td><span class="dot" style="background:var(--accent)"></span>accent</td><td><code>#C9A886</code></td><td>浅驼 · 波浪线/下划线/标签描边</td></tr>
+          <tr><td><span class="dot" style="background:var(--soft)"></span>soft</td><td><code>#F5EDDE</code></td><td>点缀底/缩略图占位</td></tr>
+          <tr><td><span class="dot" style="background:var(--line)"></span>line</td><td><code>#EFE5D4</code></td><td>细线</td></tr>
+          <tr><td><span class="dot" style="background:var(--danger)"></span>danger</td><td><code>#B05C43</code></td><td>删除警示 · 淡砖红</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2 class="sec">④ 字体与字号令牌</h2>
+        <table>
+          <tr><th>用途</th><th>字体</th><th>demo</th><th>小程序</th></tr>
+          <tr><td>口号/大标题</td><td>楷体（手写感）</td><td><code>30px</code></td><td><code>60rpx</code></td></tr>
+          <tr><td>卡片标题</td><td>楷体</td><td><code>19px</code></td><td><code>38rpx</code></td></tr>
+          <tr><td>主按钮</td><td>楷体 · 字距 12rpx</td><td><code>19–24px</code></td><td><code>38–48rpx</code></td></tr>
+          <tr><td>正文</td><td>苹方/系统</td><td><code>15px</code></td><td><code>30rpx</code></td></tr>
+          <tr><td>辅助/时间</td><td>系统</td><td><code>12–13px</code></td><td><code>24–26rpx</code></td></tr>
+          <tr><td>英文标识</td><td>衬线斜体 Georgia</td><td><code>15–17px</code></td><td><code>30rpx</code>（小程序用 italic serif）</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2 class="sec">⑤ 圆角与阴影令牌</h2>
+        <table>
+          <tr><th>令牌</th><th>demo</th><th>小程序</th><th>说明</th></tr>
+          <tr><td>r-card</td><td><code>16px</code></td><td><code>32rpx</code></td><td>更圆更慵懒</td></tr>
+          <tr><td>r-thumb / input</td><td><code>10–12px</code></td><td><code>20–24rpx</code></td><td>缩略图/输入框</td></tr>
+          <tr><td>r-modal</td><td><code>18px</code></td><td><code>36rpx</code></td><td>弹窗</td></tr>
+          <tr><td>r-btn</td><td><code>18px</code></td><td><code>36rpx</code></td><td>保存/再记一条为圆角矩形；首屏「记录」为 116px 正圆、贴底居中</td></tr>
+          <tr><td>sh-card</td><td colspan="2"><code>0 6px 18px rgba(190,170,135,.14)</code></td><td>奶油风柔焦暖阴影</td></tr>
+          <tr><td>sh-cta</td><td colspan="2"><code>0 8px 22px rgba(122,86,59,.24)</code></td><td>仅主按钮</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    高级感的来源：低饱和（全站没有一处亮色）+ 深浅对比（深奶咖按钮压住奶油底）+ 手写元素只用在「情绪位」（口号/按钮/标题），正文保持系统字保证可读性。<br>
+    确认后我把这套令牌刷进小程序原型 + HTML Demo；楷体在微信内走系统字体，如想要更漂亮的手写体，后续可用 wx.loadFontFace 引入手写字体文件。
+  </div>
+</div>
+</body>
+</html>
