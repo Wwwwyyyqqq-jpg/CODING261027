@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>野人江湖</title>
+<style>
+  :root {
+    --cream:#FBF6EC; --ink:#453B30; --muted:#8C7A63; --main:#7A563B; --mainD:#5f4028;
+    --accent:#C9A886; --soft:#F5EDDE; --line:#EFE5D4; --danger:#B05C43; --card:#FFFFFF;
+    --f-hand:"Kaiti SC","STKaiti","KaiTi","楷体",serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#1a1511; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:var(--ink); }
+
+  #stage { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  #cv { background:#000; display:block; }
+
+  /* ===== HUD ===== */
+  #hud { position:absolute; inset:0; pointer-events:none; z-index:5; }
+  .hudbox { position:absolute; pointer-events:auto; }
+  #topbar { top:10px; left:12px; display:flex; gap:10px; align-items:center; }
+  .stat {
+    background:rgba(251,246,236,.92); border:1px solid var(--line); border-radius:10px;
+    padding:5px 12px; font-size:13px; display:flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(190,170,135,.2);
+  }
+  #stamWrap { width:130px; }
+  #stamBar { width:86px; height:10px; border-radius:5px; background:var(--soft); overflow:hidden; }
+  #stamFill { height:100%; width:100%; background:linear-gradient(90deg,#8fae4c,#6f9a3d); border-radius:5px; transition:width .3s; }
+  #stamVal { font-size:12px; font-weight:600; }
+  #clockBox { position:absolute; top:10px; left:50%; transform:translateX(-50%); }
+  #rightBtns { top:10px; right:12px; display:flex; gap:8px; }
+  .rbtn {
+    width:44px; height:44px; border-radius:12px; background:rgba(251,246,236,.92);
+    border:1px solid var(--line); font-size:20px; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 8px rgba(190,170,135,.2); cursor:pointer;
+  }
+  #bagBtn { position:absolute; bottom:18px; right:16px; width:56px; height:56px; border-radius:16px;
+    background:rgba(251,246,236,.95); border:1px solid var(--line); font-size:26px;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 2px 10px rgba(190,170,135,.3); cursor:pointer; }
+
+  /* 摇杆 */
+  #joy { position:absolute; left:26px; bottom:22px; width:120px; height:120px; border-radius:50%;
+    background:rgba(251,246,236,.28); border:2px solid rgba(251,246,236,.5); pointer-events:auto; touch-action:none; z-index:6; }
+  #joyKnob { position:absolute; left:35px; top:35px; width:50px; height:50px; border-radius:50%;
+    background:rgba(251,246,236,.85); border:2px solid var(--accent); box-shadow:0 2px 8px rgba(69,59,48,.25); }
+
+  /* 采集按钮 */
+  #actBtn { position:absolute; right:88px; bottom:34px; min-width:86px; height:64px; border-radius:18px;
+    background:var(--main); color:#FDF9F1; font-family:var(--f-hand); font-size:19px; letter-spacing:2px;
+    display:none; align-items:center; justify-content:center; flex-direction:column; gap:2px;
+    box-shadow:0 8px 22px rgba(122,86,59,.35); cursor:pointer; z-index:6; padding:0 14px; }
+  #actBtn .sub { font-size:11px; font-family:-apple-system,"PingFang SC",sans-serif; letter-spacing:0; opacity:.85; }
+  #actBtn.show { display:flex; }
+
+  /* 采集进度 */
+  #gatherWrap { position:absolute; left:50%; top:58%; transform:translateX(-50%); width:180px; display:none; z-index:6; }
+  #gatherBar { height:12px; border-radius:6px; background:rgba(251,246,236,.5); overflow:hidden; border:1px solid var(--line); }
+  #gatherFill { height:100%; width:0%; background:var(--accent); }
+  #gatherTxt { text-align:center; color:#FDF9F1; font-size:12px; margin-top:4px; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+
+  /* toast */
+  #toast { position:absolute; left:50%; top:22%; transform:translateX(-50%) scale(.9); background:rgba(69,59,48,.92);
+    color:#FDF9F1; padding:10px 22px; border-radius:12px; font-size:14px; opacity:0; transition:all .25s;
+    pointer-events:none; z-index:30; max-width:80%; text-align:center; }
+  #toast.show { opacity:1; transform:translateX(-50%) scale(1); }
+
+  /* 白闪 */
+  #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:40; transition:opacity .4s; }
+
+  /* ===== 抽屉面板 ===== */
+  #drawer { position:absolute; left:0; right:0; bottom:0; height:58%; background:var(--cream);
+    border-radius:22px 22px 0 0; box-shadow:0 -8px 32px rgba(69,59,48,.3); transform:translateY(105%);
+    transition:transform .25s; z-index:20; display:flex; flex-direction:column; }
+  #drawer.open { transform:translateY(0); }
+  #drawerHead { display:flex; align-items:center; justify-content:space-between; padding:14px 20px 8px; }
+  #drawerTitle { font-family:var(--f-hand); font-size:22px; letter-spacing:3px; }
+  #drawerClose { width:34px; height:34px; border-radius:50%; background:var(--card); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:16px; color:var(--muted); cursor:pointer; }
+  #drawerBody { flex:1; overflow-y:auto; padding:4px 20px 24px; }
+
+  .row { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+    margin-bottom:10px; display:flex; align-items:center; gap:12px; }
+  .row .icon { width:44px; height:44px; border-radius:10px; background:var(--soft); display:flex;
+    align-items:center; justify-content:center; font-size:24px; flex:none; }
+  .row .info { flex:1; min-width:0; }
+  .row .nm { font-family:var(--f-hand); font-size:17px; letter-spacing:1px; }
+  .row .ds { font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.5; }
+  .btn {
+    flex:none; border:none; border-radius:12px; background:var(--main); color:#FDF9F1; font-size:13px;
+    padding:9px 14px; cursor:pointer; font-family:inherit; letter-spacing:1px;
+  }
+  .btn.ghost { background:transparent; color:var(--main); border:1.5px solid var(--accent); }
+  .btn:disabled { opacity:.4; }
+  .btn.warn { background:var(--danger); }
+  .pilltag { display:inline-block; background:var(--soft); color:#6E5F4E; border:1px solid var(--accent);
+    border-radius:999px; padding:2px 10px; font-family:var(--f-hand); font-size:12px; margin-left:6px; }
+
+  /* 相册 */
+  #albumPage { position:absolute; inset:0; background:var(--cream); z-index:25; display:none; flex-direction:column; }
+  #albumPage.open { display:flex; }
+  #albumHead { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; }
+  #albumHead .t { font-family:var(--f-hand); font-size:22px; letter-spacing:3px; }
+  #albumGrid { flex:1; overflow-y:auto; padding:0 20px 30px; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .photoCell { position:relative; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#000; aspect-ratio:16/9; cursor:pointer; }
+  .photoCell img { width:100%; height:100%; object-fit:cover; display:block; }
+  #photoView { position:absolute; inset:0; background:rgba(26,21,17,.95); z-index:26; display:none; flex-direction:column; }
+  #photoView.open { display:flex; }
+  #photoView img { flex:1; object-fit:contain; min-height:0; }
+  #photoView .ops { display:flex; gap:12px; justify-content:center; padding:16px; }
+
+  /* 拍照模式 */
+  #photoUI { position:absolute; inset:0; z-index:15; display:none; pointer-events:none; }
+  #photoUI.on { display:block; }
+  #shutter { position:absolute; left:50%; bottom:34px; transform:translateX(-50%); width:70px; height:70px;
+    border-radius:50%; background:rgba(253,249,241,.9); border:5px solid var(--main); pointer-events:auto; cursor:pointer; }
+  #photoCancel { position:absolute; right:20px; top:16px; pointer-events:auto; padding:8px 16px; border-radius:12px;
+    background:rgba(253,249,241,.85); border:1px solid var(--line); color:var(--ink); font-size:13px; cursor:pointer; }
+  #photoHint { position:absolute; left:50%; top:12px; transform:translateX(-50%); color:#FDF9F1;
+    font-family:var(--f-hand); font-size:16px; letter-spacing:4px; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+
+  /* 横屏提示 */
+  #rotate { position:absolute; inset:0; background:#1a1511; z-index:99; display:none; align-items:center;
+    justify-content:center; flex-direction:column; gap:14px; color:var(--cream); }
+  #rotate .ph { font-size:46px; animation:rot 1.6s infinite; }
+  @keyframes rot { 0%,20%{transform:rotate(0)} 55%,100%{transform:rotate(90deg)} }
+  #rotate p { font-family:var(--f-hand); font-size:18px; letter-spacing:4px; color:var(--accent); }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas></div>
+
+<div id="hud">
+  <div id="topbar" class="hudbox">
+    <div class="stat" id="stamWrap">⚡<div id="stamBar"><div id="stamFill"></div></div><span id="stamVal">100</span></div>
+    <div class="stat">🪙<span id="coinVal">0</span></div>
+    <div class="stat">银<span id="silverVal">0</span></div>
+  </div>
+  <div class="stat hudbox" id="clockBox"><span id="clockTxt">08:00</span><span id="phaseIcon">☀️</span><span id="weatherIcon"></span></div>
+  <div id="rightBtns" class="hudbox">
+    <div class="rbtn" id="cameraBtn" title="拍照">📷</div>
+    <div class="rbtn" id="albumBtn" title="相册">🖼️</div>
+  </div>
+  <div id="joy" class="hudbox"><div id="joyKnob"></div></div>
+  <div id="actBtn"><span id="actTxt">采集</span><span class="sub" id="actSub"></span></div>
+  <div id="bagBtn" class="hudbox">🎒</div>
+  <div id="gatherWrap"><div id="gatherBar"><div id="gatherFill"></div></div><div id="gatherTxt"></div></div>
+</div>
+
+<div id="photoUI">
+  <div id="photoHint">取 景</div>
+  <button id="photoCancel">取消</button>
+  <div id="shutter"></div>
+</div>
+
+<div id="drawer">
+  <div id="drawerHead"><div id="drawerTitle"></div><div id="drawerClose">✕</div></div>
+  <div id="drawerBody"></div>
+</div>
+
+<div id="albumPage">
+  <div id="albumHead"><div class="t">相 册</div><div id="albumClose" class="rbtn">✕</div></div>
+  <div id="albumGrid"></div>
+</div>
+<div id="photoView"><img id="photoBig" alt=""><div class="ops"><button class="btn warn" id="photoDel">删除</button><button class="btn ghost" id="photoBack">返回</button></div></div>
+
+<div id="toast"></div>
+<div id="flash"></div>
+<div id="rotate"><div class="ph">📱</div><p>请横屏游玩</p></div>
+
+<script>
+'use strict';
+/* ================= 基础 ================= */
+const $ = id => document.getElementById(id);
+const TILE = 48, MAP_W = 40, MAP_H = 40, VIEW_W = 768, VIEW_H = 432;
+const HOUR = 3600000;
+const now = () => Date.now();
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; } }
+function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function fmt2(n){ return n<10?'0'+n:''+n; }
+function dateKey(d){ return d.getFullYear()+'-'+fmt2(d.getMonth()+1)+'-'+fmt2(d.getDate()); }
+
+/* ================= 物品与配方 ================= */
+const ITEMS = {
+  commonHerb:{ name:'野花', icon:'🌿', kind:'material' },
+  rareHerb:{ name:'稀有草药', icon:'🌱', kind:'material' },
+  nightHerb:{ name:'夜行草木', icon:'🪻', kind:'material' },
+  wood:{ name:'香樟树', icon:'🪵', kind:'material' },
+  bamboo:{ name:'竹材', icon:'🎍', kind:'material' },
+  iron:{ name:'铁矿', icon:'⛰️', kind:'material' },
+  pill1:{ name:'初级丹', icon:'🟡', kind:'pill', stam:25, sell:{c:40}, desc:'服用 +25 体力' },
+  pill2:{ name:'高级丹', icon:'🟠', kind:'pill', stam:40, sell:{c:150}, desc:'服用 +40 体力' },
+  pill3:{ name:'顶级丹', icon:'🔴', kind:'pill', stam:999, sell:{c:600}, desc:'服用 体力回满' },
+  furn1:{ name:'小型家具', icon:'🪑', kind:'furn', sell:{c:500}, desc:'可摆于家园（摆放交互 P1）' },
+  furn2:{ name:'中型家具', icon:'🛋️', kind:'furn', sell:{s:15}, desc:'可摆于家园（摆放交互 P1）' },
+  furn3:{ name:'大型家具', icon:'🛏️', kind:'furn', sell:{s:30}, desc:'可摆于家园（摆放交互 P1）' },
+  gem:{ name:'宝石', icon:'💎', kind:'gem', sell:{s:20}, desc:'收藏（镶嵌系统后续版本）' },
+  weapon:{ name:'武器', icon:'🗡️', kind:'weapon', sell:{s:35}, desc:'装备后采集耗时 -30%' },
+};
+const RECIPES = {
+  alchemy: [
+    { out:'pill1', need:{commonHerb:6}, stam:5 },
+    { out:'pill2', need:{commonHerb:2, rareHerb:2}, stam:5 },
+    { out:'pill3', need:{rareHerb:2, nightHerb:1}, stam:5 },
+  ],
+  woodcraft: [
+    { out:'furn1', need:{wood:3}, stam:8 },
+    { out:'furn2', need:{bamboo:5}, stam:8 },
+    { out:'furn3', need:{wood:8, bamboo:4}, stam:8 },
+  ],
+  ironworks: [
+    { out:'gem', need:{iron:4}, stam:10 },
+    { out:'weapon', need:{iron:6}, stam:10 },
+  ],
+};
+const STATIONS = [
+  { key:'home', name:'野人小窝', icon:'🛖', x:18, y:16 },
+  { key:'warehouse', name:'仓 库', icon:'📦', x:16, y:17 },
+  { key:'alchemy', name:'炼丹台', icon:'⚗️', x:22, y:17 },
+  { key:'woodcraft', name:'木匠坊', icon:'🪚', x:16, y:22 },
+  { key:'ironworks', name:'炼铁屋', icon:'⚒️', x:22, y:22 },
+  { key:'market', name:'集 市', icon:'⚖️', x:26, y:19 },
+];
+
+/* ================= 资源点 ================= */
+const NODE_META = {
+  commonHerb:{ cost:5, dur:1500, respawn:4, label:'野花', solid:false },
+  rareHerb:{ cost:5, dur:1500, respawn:4, label:'稀有草药', solid:false },
+  wood:{ cost:8, dur:2500, respawn:6, label:'香樟树', solid:true },
+  bamboo:{ cost:8, dur:2500, respawn:6, label:'竹材', solid:true },
+  iron:{ cost:10, dur:3000, respawn:8, label:'铁矿', solid:true },
+};
+const NODES = [];
+function addNode(type, list){ list.forEach((p,i)=>NODES.push({ id:type+'_'+i, type, x:p[0], y:p[1] })); }
+addNode('commonHerb', [[27,27],[29,27],[31,28],[33,27],[27,30],[29,31],[31,32],[27,33]]);
+addNode('rareHerb', [[33,33],[34,30]]);
+addNode('wood', [[6,6],[8,5],[10,6],[12,7],[5,9],[7,11],[11,10]]);
+addNode('bamboo', [[4,12],[6,13],[8,14],[5,15],[10,13]]);
+addNode('iron', [[29,6],[31,5],[33,6],[35,7],[30,9],[34,10]]);
+const NIGHT_SPOTS = [[25,17],[23,26],[30,20],[33,22],[26,34],[35,33]]; // 每晚随机取2
+
+/* ================= 地形 ================= */
+// 0草地 1小径 2水 3桥 4山岩
+const terrain = [];
+for(let y=0;y<MAP_H;y++){ terrain.push(new Array(MAP_W).fill(0)); }
+function fillRect(t,x0,y0,x1,y1,v){ for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) terrain[y][x]=v; }
+// 溪流（横向 y=14，x:2..25）+ 桥
+fillRect(terrain,2,14,25,14,2);
+terrain[14][12]=3; terrain[14][20]=3;
+// 家园小径
+fillRect(terrain,8,20,34,20,1); fillRect(terrain,20,8,20,34,1);
+// 家园广场
+fillRect(terrain,17,19,23,21,1);
+// 池塘
+fillRect(terrain,32,37,34,39,2);
+// 装饰山岩（不可通行）
+const rocks = [[36,36],[37,33],[35,12],[3,3],[13,3],[38,20],[37,5]];
+rocks.forEach(p=>terrain[p[1]][p[0]]=4);
+// 装饰树（不可通行）
+const decoTrees = [[4,7],[9,8],[13,12],[28,31],[32,29],[5,19],[15,5],[25,7],[35,14],[16,30],[13,32]];
+decoTrees.forEach(p=>terrain[p[1]][p[0]]=4);
+
+/* 建筑占地（2×2，中心+右侧一块） */
+const BUILD_TILES = {};
+STATIONS.forEach(b=>{ for(let dy=0;dy<2;dy++) for(let dx=0;dx<2;dx++) BUILD_TILES[(b.y+dy)+','+(b.x+dx)]=b.key; });
+
+function tileSolid(x,y){
+  if(x<0||y<0||x>=MAP_W||y>=MAP_H) return true;
+  const t = terrain[y][x];
+  if(t===2 || t===4) return true;
+  if(BUILD_TILES[y+','+x]) return true;
+  return false;
+}
+function nodeAt(x,y){ return NODES.find(n=>n.x===x && n.y===y && nodeAlive(n)); }
+function solidForPlayer(px,py){
+  const r = 0.34;
+  for(let ty=Math.floor(py-r); ty<=Math.floor(py+r); ty++)
+    for(let tx=Math.floor(px-r); tx<=Math.floor(px+r); tx++){
+      if(tileSolid(tx,ty)) return true;
+      const n = nodeAt(tx,ty);
+      if(n && NODE_META[n.type].solid) return true;
+    }
+  return false;
+}
+
+/* ================= 存档 ================= */
+const SAVE_KEY = 'yrjh_save_v1';
+let S = null;
+function defaultSave(){ return { stamina:100, stamTs:now(), coin:0, silver:0, equipped:false, bag:[], wh:[], nodeTs:{}, night:{date:'',harvested:[]}, album:[] }; }
+function loadSave(){
+  try{ const raw = localStorage.getItem(SAVE_KEY); if(raw){ S = Object.assign(defaultSave(), JSON.parse(raw)); return; } }catch(e){}
+  S = defaultSave();
+}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){ toast('存档失败（本地存储空间不足）'); } }
+loadSave();
+
+/* ================= 时间系统 ================= */
+function curStamina(){ return Math.min(100, S.stamina + (now()-S.stamTs)/HOUR*10); }
+function syncStam(){ S.stamina = curStamina(); S.stamTs = now(); }
+function phaseOf(h){
+  if(h>=6 && h<8) return 'dawn';
+  if(h>=8 && h<17) return 'day';
+  if(h>=17 && h<19) return 'dusk';
+  return 'night';
+}
+function isNightNow(){ const h=new Date().getHours(); return h>=19 || h<6; }
+/* 天气：每日 4 次、每次 1~3 小时（种子随日期固定） */
+function weatherWindows(){
+  const d = new Date(); const key = dateKey(d);
+  const rng = mulberry32(hashStr('w'+key));
+  const wins = [];
+  for(let i=0;i<4;i++){
+    const startH = Math.floor(rng()*24);
+    const dur = 1 + Math.floor(rng()*3);
+    wins.push({ start:startH, dur, type: rng()<0.5?'cold':'hot' });
+  }
+  return wins;
+}
+function currentWeather(){
+  const h = new Date().getHours() + new Date().getMinutes()/60;
+  for(const w of weatherWindows()){
+    const end = w.start + w.dur;
+    if(end<=24){ if(w.start<=h && h<end) return w.type; }
+    else { // 跨午夜：覆盖 [start,24) 与 [0,end-24)
+      if(h>=w.start || h<end-24) return w.type;
+    }
+  }
+  return 'normal';
+}
+/* 夜间草木：每晚按日期种子取 2 个点位 */
+function nightNodes(){
+  if(!isNightNow()) return [];
+  const key = dateKey(new Date());
+  const rng = mulberry32(hashStr('n'+key));
+  const pool = NIGHT_SPOTS.slice();
+  const picks = [];
+  while(picks.length<2 && pool.length){ picks.push(pool.splice(Math.floor(rng()*pool.length),1)[0]); }
+  return picks
+    .map((p,i)=>({ id:'night_'+key+'_'+i, type:'nightHerb', x:p[0], y:p[1], nightKey:key }))
+    .filter(n=>!S.night.harvested.includes(n.id));
+}
+function nodeAlive(n){
+  if(n.type==='nightHerb') return true; // 由 nightNodes 过滤
+  const ts = S.nodeTs[n.id];
+  if(!ts) return true;
+  return (now()-ts) < NODE_META[n.type].respawn*HOUR;
+}
+
+/* ================= 背包/仓库 ================= */
+function countOf(cont,id){ return cont.reduce((s,it)=>s+(it.id===id?it.n:0),0); }
+function freeSlots(cont){ return cont.length; } // 容量=数组长度上限
+function canFit(cont,id,n,cap){
+  let left = n;
+  for(const it of cont){ if(it.id===id && it.n<99){ const add=Math.min(99-it.n,left); left-=add; if(left<=0) return true; } }
+  return cont.length + (left>0?1:0) <= cap;
+}
+function addItem(cont,id,n,cap){
+  let left = n;
+  for(const it of cont){ if(it.id===id && it.n<99){ const add=Math.min(99-it.n,left); it.n+=add; left-=add; if(left<=0) return 0; } }
+  while(left>0){ if(cont.length>=cap) break; const add=Math.min(99,left); cont.push({id,n:add}); left-=add; }
+  return left;
+}
+function removeItem(cont,id,n){
+  let left = n;
+  for(let i=cont.length-1;i>=0 && left>0;i--){
+    if(cont[i].id===id){ const take=Math.min(cont[i].n,left); cont[i].n-=take; left-=take; if(cont[i].n<=0) cont.splice(i,1); }
+  }
+  return left===0;
+}
+const BAG_CAP = 36, WH_CAP = 100;
+
+/* ================= 玩家与输入 ================= */
+const player = { x:19, y:19, dir:2, moving:false, anim:0 };
+const joy = { active:false, vx:0, vy:0 };
+const keys = {};
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  keys[k]=true;
+  if((k===' '||k==='enter') && !uiLock){ e.preventDefault(); }
+  if((k==='e'||k==='enter'||k===' ') && !uiLock && !gathering && !photoMode){ $('actBtn').click(); }
+});
+addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; });
+const joyEl=$('joy'), knob=$('joyKnob');
+function joyPointer(e){
+  const r = joyEl.getBoundingClientRect();
+  const cx = r.left+r.width/2, cy = r.top+r.height/2;
+  let dx = e.clientX-cx, dy = e.clientY-cy;
+  const max = r.width/2-8, len = Math.hypot(dx,dy);
+  if(len>max){ dx=dx/len*max; dy=dy/len*max; }
+  knob.style.left = (r.width/2-25+dx)+'px'; knob.style.top = (r.height/2-25+dy)+'px';
+  joy.vx = dx/max; joy.vy = dy/max; joy.active = true;
+}
+joyEl.addEventListener('pointerdown',e=>{ joyEl.setPointerCapture(e.pointerId); joyPointer(e); });
+joyEl.addEventListener('pointermove',e=>{ if(joy.active) joyPointer(e); });
+joyEl.addEventListener('pointerup',()=>{ joy.active=false; joy.vx=joy.vy=0; knob.style.left='35px'; knob.style.top='35px'; });
+joyEl.addEventListener('pointercancel',()=>{ joy.active=false; joy.vx=joy.vy=0; knob.style.left='35px'; knob.style.top='35px'; });
+
+/* ================= toast ================= */
+let toastTimer=null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1800); }
+
+/* ================= 采集与交互 ================= */
+let gathering = null; // {node, t0, dur, cost}
+let uiLock = false; // 抽屉/相册打开时锁移动交互
+function weatherMul(){ const w=currentWeather(); return w==='cold'||w==='hot' ? 2 : 1; }
+function gatherCost(n){ return NODE_META[n.type].cost * weatherMul(); }
+function gatherDur(n){ return NODE_META[n.type].dur * (S.equipped?0.7:1); }
+
+function nearestTarget(){
+  let best=null, bd=1.5;
+  const all = NODES.concat(nightNodes());
+  for(const n of all){
+    if(n.type==='nightHerb'){ /* 夜行草木无 nodeTs */ }
+    else if(!nodeAlive(n)) continue;
+    const d = Math.hypot(n.x+0.5-player.x, n.y+0.5-player.y);
+    if(d<bd){ bd=d; best={kind:'node',n}; }
+  }
+  for(const b of STATIONS){
+    const cx=b.x+1, cy=b.y+1;
+    const d = Math.hypot(cx-player.x, cy-player.y);
+    if(d<bd+0.6){ bd=d; best={kind:'build',b}; }
+  }
+  return best;
+}
+function startGather(n){
+  const cost = gatherCost(n);
+  if(curStamina() < cost){
+    const needMin = Math.ceil((cost-curStamina())/10*60);
+    toast('体力不支，先歇息吧（约需 '+needMin+' 分钟）'); return;
+  }
+  if(!canFit(S.bag, n.type, 1, BAG_CAP)){
+    toast('背包满了，回仓库存放些吧'); return;
+  }
+  gathering = { node:n, t0:performance.now(), dur:gatherDur(n), cost, done:false };
+  $('gatherWrap').style.display='block';
+  $('gatherTxt').textContent = '采集中…'+NODE_META[n.type].label;
+}
+function finishGather(){
+  const n = gathering.node;
+  syncStam(); S.stamina = Math.max(0, S.stamina - gathering.cost); S.stamTs = now();
+  if(n.type==='nightHerb'){ S.night.harvested.push(n.id); if(S.night.date!==n.nightKey){ S.night.date=n.nightKey; } }
+  else { S.nodeTs[n.id] = now(); }
+  addItem(S.bag, n.type, 1, BAG_CAP);
+  toast('获得 '+ITEMS[n.type].name+' ×1（体力 -'+gathering.cost+'）');
+  gathering=null; $('gatherWrap').style.display='none'; save();
+}
+
+$('actBtn').addEventListener('click',()=>{
+  if(uiLock || gathering) return;
+  const t = nearestTarget();
+  if(!t) return;
+  if(t.kind==='node') startGather(t.n);
+  else openStation(t.b);
+});
+
+/* ================= 抽屉面板 ================= */
+const drawer=$('drawer'), drawerTitle=$('drawerTitle'), drawerBody=$('drawerBody');
+function openDrawer(title){ drawerTitle.textContent=title; drawerBody.innerHTML=''; drawer.classList.add('open'); uiLock=true; }
+function closeDrawer(){ drawer.classList.remove('open'); uiLock=false; }
+$('drawerClose').addEventListener('click',closeDrawer);
+
+function stackRow(it, extra){
+  const meta = ITEMS[it.id];
+  const div = document.createElement('div'); div.className='row';
+  div.innerHTML = '<div class="icon">'+meta.icon+'</div><div class="info"><div class="nm">'+meta.name+
+    ' ×'+it.n+(extra&&extra.tag?extra.tag:'')+'</div><div class="ds">'+(extra&&extra.desc||meta.desc||'')+'</div></div>';
+  if(extra && extra.btns) extra.btns.forEach(b=>{ const bt=document.createElement('button'); bt.className='btn'+(b.ghost?' ghost':'')+(b.warn?' warn':''); bt.textContent=b.label; bt.disabled=!!b.disabled; bt.onclick=b.fn; div.appendChild(bt); });
+  return div;
+}
+function openBag(){
+  openDrawer('背 包');
+  if(!S.bag.length){ drawerBody.innerHTML='<div class="ds" style="color:var(--muted);text-align:center;padding:30px 0">空空如也，去地图上采集吧</div>'; return; }
+  S.bag.slice().forEach(it=>{
+    const meta = ITEMS[it.id]; let btns=[];
+    if(meta.kind==='pill') btns.push({ label:'服用', fn:()=>{ syncStam(); if(S.stamina>=100){ toast('体力已满，不用浪费丹药'); return; } S.stamina=Math.min(100,S.stamina+meta.stam); S.stamTs=now(); removeItem(S.bag,it.id,1); toast('服下'+meta.name+'，体力 '+(it.id==='pill3'?'回满':'+'+meta.stam)); save(); openBag(); } });
+    if(meta.kind==='weapon') btns.push({ label:S.equipped?'卸下':'装备', fn:()=>{ S.equipped=!S.equipped; toast(S.equipped?'已装备武器，采集耗时 -30%':'已卸下武器'); save(); openBag(); } });
+    btns.push({ label:'存入仓库', ghost:true, fn:()=>{ if(!canFit(S.wh,it.id,it.n,WH_CAP)){ toast('仓库满了'); return; } removeItem(S.bag,it.id,it.n); addItem(S.wh,it.id,it.n,WH_CAP); toast('已存入仓库'); save(); openBag(); } });
+    drawerBody.appendChild(stackRow(it,{ btns }));
+  });
+}
+$('bagBtn').addEventListener('click',()=>{ if(!uiLock) openBag(); });
+
+function openWarehouse(){
+  openDrawer('仓 库');
+  if(!S.wh.length){ drawerBody.innerHTML='<div class="ds" style="color:var(--muted);text-align:center;padding:30px 0">仓库空空如也</div>'; return; }
+  S.wh.slice().forEach(it=>{
+    const btns=[{ label:'取回背包', fn:()=>{ if(!canFit(S.bag,it.id,it.n,BAG_CAP)){ toast('背包放不下这么多'); return; } removeItem(S.wh,it.id,it.n); addItem(S.bag,it.id,it.n,BAG_CAP); toast('已取回'); save(); openWarehouse(); } }];
+    drawerBody.appendChild(stackRow(it,{ btns }));
+  });
+}
+function openCraft(key){
+  const st = STATIONS.find(s=>s.key===key);
+  openDrawer(st.icon+' '+st.name);
+  const costTxt = { alchemy:'炼制耗体力 5', woodcraft:'制作耗体力 8', ironworks:'锻造耗体力 10' }[key];
+  const head = document.createElement('div'); head.className='ds'; head.style.margin='2px 2px 10px';
+  head.textContent = costTxt+'；材料自动读取背包+仓库'; drawerBody.appendChild(head);
+  RECIPES[key].forEach(r=>{
+    const out = ITEMS[r.out];
+    const needTxt = Object.entries(r.need).map(([id,n])=>ITEMS[id].name+'×'+n).join(' + ');
+    const haveAll = Object.entries(r.need).every(([id,n])=>countOf(S.bag,id)+countOf(S.wh,id)>=n);
+    const div = document.createElement('div'); div.className='row';
+    div.innerHTML = '<div class="icon">'+out.icon+'</div><div class="info"><div class="nm">'+out.name+
+      '<span class="pilltag">'+(out.sell.c?out.sell.c+' 铜钱':out.sell.s+' 银两')+'</span></div><div class="ds">配方：'+
+      needTxt+'　｜　'+(out.desc||'')+'</div></div>';
+    const bt = document.createElement('button'); bt.className='btn'; bt.textContent = {alchemy:'炼制',woodcraft:'制作',ironworks:'锻造'}[key];
+    bt.disabled = !haveAll || curStamina()<r.stam;
+    bt.onclick = ()=>{
+      if(curStamina()<r.stam){ toast('体力不够，炼不动了'); return; }
+      // 严格先背包后仓库扣材料
+      Object.entries(r.need).forEach(([id,n])=>{
+        const inBag = countOf(S.bag,id);
+        const takeBag = Math.min(inBag,n);
+        if(takeBag>0) removeItem(S.bag,id,takeBag);
+        const rest = n-takeBag;
+        if(rest>0) removeItem(S.wh,id,rest);
+      });
+      syncStam(); S.stamina -= r.stam; S.stamTs=now();
+      let left = addItem(S.bag,r.out,1,BAG_CAP);
+      if(left>0) addItem(S.wh,r.out,left,WH_CAP);
+      toast('制成 '+out.name+' ×1（体力 -'+r.stam+'）');
+      save(); openCraft(key);
+    };
+    div.appendChild(bt); drawerBody.appendChild(div);
+  });
+}
+function openMarket(){
+  openDrawer('⚖️ 集 市');
+  const head=document.createElement('div'); head.className='ds'; head.style.margin='2px 2px 10px';
+  head.textContent='掌柜只收制成品，原材料不收（原材料唯一用途是制作）'; drawerBody.appendChild(head);
+  const totals = {};
+  S.bag.forEach(it=>{ if(ITEMS[it.id].sell) totals[it.id]=(totals[it.id]||0)+it.n; });
+  S.wh.forEach(it=>{ if(ITEMS[it.id].sell) totals[it.id]=(totals[it.id]||0)+it.n; });
+  const ids = Object.keys(totals).filter(id=>totals[id]>0);
+  if(!ids.length){ drawerBody.insertAdjacentHTML('beforeend','<div class="ds" style="color:var(--muted);text-align:center;padding:30px 0">没有可出售的制成品</div>'); return; }
+  ids.forEach(id=>{
+    const meta=ITEMS[id];
+    const price = meta.sell.c ? meta.sell.c+' 铜钱' : meta.sell.s+' 银两';
+    const div=document.createElement('div'); div.className='row';
+    const equBlock = (id==='weapon'&&S.equipped)?'（装备中，不可售）':'';
+    div.innerHTML='<div class="icon">'+meta.icon+'</div><div class="info"><div class="nm">'+meta.name+' ×'+totals[id]+equBlock+'</div><div class="ds">单价：'+price+'</div></div>';
+    const sellN = n=>{
+      let left=n;
+      // 先卖背包再卖仓库
+      const inBag=countOf(S.bag,id); const tb=Math.min(inBag,left);
+      if(tb>0) removeItem(S.bag,id,tb); left-=tb;
+      if(left>0) removeItem(S.wh,id,left);
+      if(meta.sell.c) S.coin += meta.sell.c*n; else S.silver += meta.sell.s*n;
+      toast('售出 '+meta.name+' ×'+n+'，获得 '+price);
+      save(); openMarket();
+    };
+    const b1=document.createElement('button'); b1.className='btn'; b1.textContent='卖 1';
+    b1.disabled = id==='weapon'&&S.equipped;
+    b1.onclick=()=>sellN(1);
+    const b2=document.createElement('button'); b2.className='btn ghost'; b2.textContent='全卖';
+    b2.disabled = (id==='weapon'&&S.equipped) || (id==='weapon'&&totals[id]<=1&&S.equipped);
+    b2.onclick=()=>sellN(id==='weapon'&&S.equipped?totals[id]-0:totals[id]);
+    div.appendChild(b1); div.appendChild(b2); drawerBody.appendChild(div);
+  });
+}
+function openStation(b){
+  if(b.key==='home') openHome();
+  else if(b.key==='warehouse') openWarehouse();
+  else if(b.key==='market') openMarket();
+  else openCraft(b.key);
+}
+function openHome(){
+  openDrawer('🛖 野人小窝');
+  drawerBody.innerHTML='<div class="row"><div class="icon">🛖</div><div class="info"><div class="nm">兽皮小窝</div>'+
+    '<div class="ds">这是你的家。制作好的家具今后可摆放在这里——家具摆放交互属 P1，下个版本开放。<br>当前版本：家具可存入仓库或在集市出售。</div></div></div>';
+}
+
+/* ================= 拍照与相册 ================= */
+let photoMode=false;
+$('cameraBtn').addEventListener('click',()=>{
+  if(uiLock) return;
+  photoMode=true; $('photoUI').classList.add('on'); $('hud').classList.add('hidden');
+});
+$('photoCancel').addEventListener('click',()=>{ photoMode=false; $('photoUI').classList.remove('on'); $('hud').classList.remove('hidden'); });
+$('shutter').addEventListener('click',()=>{
+  const fl=$('flash'); fl.style.opacity=.9;
+  setTimeout(()=>{ fl.style.opacity=0; },120);
+  try{
+    const off=document.createElement('canvas'); off.width=VIEW_W; off.height=VIEW_H;
+    off.getContext('2d').drawImage(cv,0,0,VIEW_W,VIEW_H);
+    const url=off.toDataURL('image/jpeg',0.62);
+    if(S.album.length>=20){ toast('相册已满（20 张），先去删一些'); }
+    else { S.album.push(url); toast('已存入相册 ✨'); save(); }
+  }catch(e){ toast('拍照失败'); }
+  photoMode=false; $('photoUI').classList.remove('on'); $('hud').classList.remove('hidden');
+});
+let viewIdx=-1;
+function renderAlbum(){
+  const g=$('albumGrid'); g.innerHTML='';
+  if(!S.album.length){ g.innerHTML='<div class="ds" style="color:var(--muted);grid-column:1/-1;text-align:center;padding:40px 0">相册还是空的，去拍一张吧</div>'; return; }
+  S.album.forEach((url,i)=>{
+    const c=document.createElement('div'); c.className='photoCell';
+    const img=document.createElement('img'); img.src=url; c.appendChild(img);
+    c.onclick=()=>{ viewIdx=i; $('photoBig').src=url; $('photoView').classList.add('open'); };
+    g.appendChild(c);
+  });
+}
+$('albumBtn').addEventListener('click',()=>{ renderAlbum(); $('albumPage').classList.add('open'); uiLock=true; });
+$('albumClose').addEventListener('click',()=>{ $('albumPage').classList.remove('open'); uiLock=false; });
+$('photoBack').addEventListener('click',()=>{ $('photoView').classList.remove('open'); renderAlbum(); });
+$('photoDel').addEventListener('click',()=>{ if(viewIdx>=0){ S.album.splice(viewIdx,1); save(); $('photoView').classList.remove('open'); renderAlbum(); } });
+
+/* ================= 渲染 ================= */
+const cv=$('cv'), ctx=cv.getContext('2d');
+let scale=1;
+function resize(){
+  const w=innerWidth, h=innerHeight, dpr=Math.min(devicePixelRatio||1,2);
+  scale=Math.min(w/VIEW_W,h/VIEW_H);
+  cv.style.width=(VIEW_W*scale)+'px'; cv.style.height=(VIEW_H*scale)+'px';
+  cv.width=VIEW_W*scale*dpr; cv.height=VIEW_H*scale*dpr;
+  ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);
+  const touch = 'ontouchstart' in window;
+  $('rotate').style.display = (touch && h>w) ? 'flex' : 'none';
+}
+addEventListener('resize',resize); resize();
+
+function camX(){ return Math.max(VIEW_W/TILE/2, Math.min(MAP_W-VIEW_W/TILE/2, player.x)) * TILE - VIEW_W/2; }
+function camY(){ return Math.max(VIEW_H/TILE/2, Math.min(MAP_H-VIEW_H/TILE/2, player.y)) * TILE - VIEW_H/2; }
+
+const grassTones=['#7a9a54','#71914c','#7fa058'];
+function drawTerrain(x0,y0,x1,y1,t){
+  for(let ty=y0;ty<=y1;ty++) for(let tx=x0;tx<=x1;tx++){
+    const px=tx*TILE, py=ty*TILE, v=terrain[ty][tx];
+    if(v===0){ ctx.fillStyle=grassTones[(tx*7+ty*13)%3]; ctx.fillRect(px,py,TILE,TILE);
+      if((tx*31+ty*17)%9===0){ ctx.fillStyle='rgba(255,255,255,.06)'; ctx.fillRect(px+10,py+14,3,3); ctx.fillRect(px+30,py+30,2,2); } }
+    else if(v===1){ ctx.fillStyle='#c9b287'; ctx.fillRect(px,py,TILE,TILE);
+      ctx.fillStyle='#bda276'; if((tx+ty)%2===0) ctx.fillRect(px+6,py+6,10,6); ctx.fillRect(px+26,py+26,12,7); }
+    else if(v===2){ ctx.fillStyle='#5f8ba6'; ctx.fillRect(px,py,TILE,TILE);
+      const ph=(Math.sin(performance.now()/900+tx+ty)+1)/2; ctx.fillStyle='rgba(255,255,255,'+(.08+ph*.08)+')';
+      ctx.fillRect(px+8,py+18,20,4); ctx.fillRect(px+28,py+34,12,3); }
+    else if(v===3){ ctx.fillStyle='#a8895f'; ctx.fillRect(px,py,TILE,TILE);
+      ctx.fillStyle='#8f7148'; ctx.fillRect(px,py+8,TILE,6); ctx.fillRect(px,py+28,TILE,6); }
+    else if(v===4){ ctx.fillStyle='#6f7a58'; ctx.fillRect(px,py,TILE,TILE);
+      ctx.fillStyle='#8b8b83'; ctx.beginPath(); ctx.moveTo(px+6,py+40); ctx.lineTo(px+18,py+10); ctx.lineTo(px+34,py+12); ctx.lineTo(px+42,py+40); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#a3a39b'; ctx.beginPath(); ctx.moveTo(px+18,py+10); ctx.lineTo(px+34,py+12); ctx.lineTo(px+30,py+26); ctx.lineTo(px+20,py+24); ctx.closePath(); ctx.fill(); }
+  }
+}
+function drawTree(px,py,bamboo){
+  if(bamboo){
+    ctx.strokeStyle='#4e7a3a'; ctx.lineWidth=4;
+    for(let i=0;i<3;i++){ const bx=px+10+i*14; ctx.beginPath(); ctx.moveTo(bx,py+44); ctx.lineTo(bx,py+6); ctx.stroke();
+      ctx.strokeStyle='#6a9a4e'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(bx,py+20); ctx.lineTo(bx+10,py+14); ctx.stroke(); ctx.strokeStyle='#4e7a3a'; ctx.lineWidth=4; }
+    return;
+  }
+  ctx.fillStyle='#6e4f30'; ctx.fillRect(px+20,py+26,8,20);
+  ctx.fillStyle='#3f6b34'; ctx.beginPath(); ctx.arc(px+24,py+18,17,0,7); ctx.fill();
+  ctx.fillStyle='#4e8040'; ctx.beginPath(); ctx.arc(px+18,py+14,12,0,7); ctx.fill();
+  ctx.fillStyle='#5b9150'; ctx.beginPath(); ctx.arc(px+31,py+15,10,0,7); ctx.fill();
+}
+function drawNode(n){
+  const px=n.x*TILE, py=n.y*TILE;
+  if(n.type==='nightHerb'){
+    // 月华光晕
+    const g=ctx.createRadialGradient(px+24,py+24,2,px+24,py+24,26);
+    g.addColorStop(0,'rgba(160,200,255,.55)'); g.addColorStop(1,'rgba(160,200,255,0)');
+    ctx.fillStyle=g; ctx.fillRect(px-4,py-4,TILE+8,TILE+8);
+    ctx.strokeStyle='#bcd8ff'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(px+24,py+40); ctx.quadraticCurveTo(px+20,py+26,px+24,py+14); ctx.stroke();
+    ctx.fillStyle='#dcecff'; ctx.beginPath(); ctx.arc(px+24,py+12,5,0,7); ctx.fill();
+    ctx.fillStyle='#9fc2ff'; ctx.beginPath(); ctx.arc(px+17,py+22,3,0,7); ctx.arc(px+31,py+24,3,0,7); ctx.fill();
+    return;
+  }
+  if(n.type==='commonHerb'||n.type==='rareHerb'){
+    const c1=n.type==='rareHerb'?'#9a6fb5':'#5f9a3d', c2=n.type==='rareHerb'?'#c9a0e0':'#82c25a';
+    ctx.strokeStyle=c1; ctx.lineWidth=2.5;
+    for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(px+24,py+40); ctx.quadraticCurveTo(px+24+i*10,py+28,px+24+i*13,py+16); ctx.stroke(); }
+    ctx.fillStyle=c2; ctx.beginPath(); ctx.arc(px+24,py+15,4,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(px+11,py+20,3,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(px+37,py+19,3,0,7); ctx.fill();
+    if(n.type==='rareHerb'){ ctx.fillStyle='rgba(200,150,230,.25)'; ctx.beginPath(); ctx.arc(px+24,py+24,18,0,7); ctx.fill(); }
+    return;
+  }
+  if(n.type==='wood'||n.type==='bamboo'){ drawTree(px,py,n.type==='bamboo'); return; }
+  if(n.type==='iron'){
+    ctx.fillStyle='#71716b'; ctx.beginPath(); ctx.moveTo(px+8,py+40); ctx.lineTo(px+14,py+16); ctx.lineTo(px+34,py+12); ctx.lineTo(px+42,py+40); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#8c8c85'; ctx.beginPath(); ctx.moveTo(px+14,py+16); ctx.lineTo(px+34,py+12); ctx.lineTo(px+30,py+28); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#7fc4d8';
+    ctx.beginPath(); ctx.moveTo(px+22,py+30); ctx.lineTo(px+26,py+18); ctx.lineTo(px+31,py+30); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#a8e0f0'; ctx.beginPath(); ctx.moveTo(px+26,py+18); ctx.lineTo(px+31,py+30); ctx.lineTo(px+26,py+26); ctx.closePath(); ctx.fill();
+    return;
+  }
+}
+function drawBuilding(b){
+  const px=b.x*TILE, py=b.y*TILE, w=2*TILE;
+  ctx.fillStyle='#c9b28a'; ctx.fillRect(px+6,py+18,w-12,TILE*2-24);
+  ctx.fillStyle='#8a6a44'; ctx.fillRect(px+6,py+18,w-12,6);
+  // 屋顶
+  ctx.fillStyle='#7a563b'; ctx.beginPath(); ctx.moveTo(px,py+22); ctx.lineTo(px+w/2,py-2); ctx.lineTo(px+w,py+22); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#5f4028'; ctx.beginPath(); ctx.moveTo(px,py+22); ctx.lineTo(px+w/2,py-2); ctx.lineTo(px+w/2,py+8); ctx.lineTo(px+w/4,py+22); ctx.closePath(); ctx.fill();
+  // 门
+  ctx.fillStyle='#5b4227'; ctx.fillRect(px+w/2-9,py+TILE+8,18,26);
+  // 幌子
+  ctx.fillStyle='#f3e9d2'; ctx.fillRect(px+w/2-14,py+24,28,22);
+  ctx.strokeStyle='#7a563b'; ctx.lineWidth=2; ctx.strokeRect(px+w/2-14,py+24,28,22);
+  ctx.font='16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(b.icon, px+w/2, py+35);
+  // 夜晚灯笼光
+  if(isNightNow()){
+    const g=ctx.createRadialGradient(px+w/2,py+40,4,px+w/2,py+40,70);
+    g.addColorStop(0,'rgba(255,190,90,.28)'); g.addColorStop(1,'rgba(255,190,90,0)');
+    ctx.fillStyle=g; ctx.fillRect(px-40,py-30,w+80,TILE*2+60);
+  }
+}
+function drawPlayer(){
+  const px=player.x*TILE, py=player.y*TILE;
+  const bob = player.moving? Math.sin(player.anim*10)*2 : 0;
+  // 影子
+  ctx.fillStyle='rgba(40,30,20,.25)'; ctx.beginPath(); ctx.ellipse(px,py+15,11,5,0,0,7); ctx.fill();
+  // 身体（兽皮裙）
+  ctx.fillStyle='#8a6a44'; ctx.beginPath(); ctx.arc(px,py+bob,11,0,7); ctx.fill();
+  // 兽皮流苏下摆
+  ctx.fillStyle='#6e5433'; ctx.beginPath(); ctx.moveTo(px-11,py+3+bob);
+  for(let i=0;i<6;i++){ ctx.lineTo(px-11+(i+0.5)*22/6, py+8+bob+((i%2)?0:3)); }
+  ctx.lineTo(px+11,py+3+bob); ctx.closePath(); ctx.fill();
+  // 手臂（肤色）
+  ctx.fillStyle='#e8c49a'; ctx.beginPath(); ctx.arc(px-11,py+bob+2,3,0,7); ctx.arc(px+11,py+bob+2,3,0,7); ctx.fill();
+  // 头
+  ctx.fillStyle='#e8c49a'; ctx.beginPath(); ctx.arc(px,py-11+bob,9.5,0,7); ctx.fill();
+  // 及耳外翘短发（发帽+两侧外翘发梢）
+  ctx.fillStyle='#4a3220';
+  ctx.beginPath(); ctx.arc(px,py-12+bob,9.5,Math.PI,0); ctx.fill();
+  ctx.fillRect(px-9.5,py-12+bob,19,4);
+  ctx.beginPath();
+  ctx.moveTo(px-8,py-8+bob); ctx.quadraticCurveTo(px-13,py-8+bob,px-14,py-13+bob);
+  ctx.quadraticCurveTo(px-10,py-11+bob,px-7,py-6+bob); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(px+8,py-8+bob); ctx.quadraticCurveTo(px+13,py-8+bob,px+14,py-13+bob);
+  ctx.quadraticCurveTo(px+10,py-11+bob,px+7,py-6+bob); ctx.closePath(); ctx.fill();
+  // 眼睛（带朝向）
+  const look = player.dir===0?-2.5:player.dir===1?2.5:0;
+  ctx.fillStyle='#2c2115';
+  ctx.beginPath(); ctx.arc(px-3.5+look,py-9+bob,1.5,0,7); ctx.arc(px+3.5+look,py-9+bob,1.5,0,7); ctx.fill();
+  // 腮红
+  ctx.fillStyle='rgba(232,130,110,.38)';
+  ctx.beginPath(); ctx.arc(px-6+look*.5,py-6+bob,2,0,7); ctx.arc(px+6+look*.5,py-6+bob,2,0,7); ctx.fill();
+  // 装备武器的小剑
+  if(S.equipped){ ctx.strokeStyle='#b8c4cc'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(px+13,py-2+bob); ctx.lineTo(px+20,py-14+bob); ctx.stroke(); }
+}
+function phaseOverlay(){
+  const h=new Date().getHours()+new Date().getMinutes()/60;
+  const p=phaseOf(Math.floor(h));
+  if(p==='dawn'){ ctx.fillStyle='rgba(255,200,120,.16)'; }
+  else if(p==='dusk'){ ctx.fillStyle='rgba(255,120,80,.18)'; }
+  else if(p==='night'){ ctx.fillStyle='rgba(30,40,90,.42)'; }
+  else return;
+  ctx.fillRect(0,0,VIEW_W,VIEW_H);
+}
+let snow=[], flies=[];
+function weatherOverlay(){
+  const w=currentWeather();
+  if(w==='cold'){
+    ctx.fillStyle='rgba(200,225,255,.14)'; ctx.fillRect(0,0,VIEW_W,VIEW_H);
+    if(snow.length<60) for(let i=0;i<3;i++) snow.push({x:Math.random()*VIEW_W,y:-5,v:.6+Math.random()*.9,d:Math.random()*2});
+    ctx.fillStyle='rgba(255,255,255,.8)';
+    snow=snow.filter(s=>s.y<VIEW_H);
+    snow.forEach(s=>{ s.y+=s.v; s.x+=Math.sin(s.y/20)*.4; ctx.fillRect(s.x,s.y,2.2,2.2); });
+  } else snow=[];
+  if(w==='hot'){ ctx.fillStyle='rgba(255,180,60,.14)'; ctx.fillRect(0,0,VIEW_W,VIEW_H); }
+  if(isNightNow()){
+    if(flies.length<14 && Math.random()<.1) flies.push({x:Math.random()*VIEW_W,y:Math.random()*VIEW_H,p:Math.random()*7});
+    ctx.fillStyle='rgba(255,230,120,.9)';
+    flies=flies.filter(f=>Math.random()>.003);
+    flies.forEach(f=>{ f.p+=.03; const a=(Math.sin(f.p)+1)/2; ctx.globalAlpha=.2+a*.6; ctx.fillRect(Math.sin(f.p*1.3)*30+f.x, Math.cos(f.p)*20+f.y,2.5,2.5); });
+    ctx.globalAlpha=1;
+  } else flies=[];
+}
+function drawNightNodes(x0,y0,x1,y1){
+  if(!isNightNow()) return;
+  nightNodes().forEach(n=>{ if(n.x>=x0-1&&n.x<=x1+1&&n.y>=y0-1&&n.y<=y1+1) drawNode(n); });
+}
+function render(){
+  const cx=camX(), cy=camY();
+  const x0=Math.max(0,Math.floor(cx/TILE)-1), y0=Math.max(0,Math.floor(cy/TILE)-1);
+  const x1=Math.min(MAP_W-1,Math.ceil((cx+VIEW_W)/TILE)), y1=Math.min(MAP_H-1,Math.ceil((cy+VIEW_H)/TILE));
+  ctx.save(); ctx.translate(-cx,-cy);
+  drawTerrain(x0,y0,x1,y1);
+  decoTrees.forEach(p=>{ if(p[0]>=x0&&p[0]<=x1&&p[1]>=y0&&p[1]<=y1) drawTree(p[0]*TILE,p[1]*TILE,false); });
+  STATIONS.forEach(b=>{ if(b.x+1>=x0&&b.x<=x1&&b.y+1>=y0&&b.y<=y1) drawBuilding(b); });
+  NODES.forEach(n=>{ if(nodeAlive(n) && n.x>=x0&&n.x<=x1&&n.y>=y0&&n.y<=y1) drawNode(n); });
+  drawNightNodes(x0,y0,x1,y1);
+  drawPlayer();
+  ctx.restore();
+  phaseOverlay(); weatherOverlay();
+}
+
+/* ================= HUD 更新 ================= */
+let lastSec=-1;
+function updateHUD(){
+  $('stamFill').style.width = curStamina()+'%';
+  $('stamVal').textContent = Math.floor(curStamina());
+  $('coinVal').textContent = S.coin; $('silverVal').textContent = S.silver;
+  const d=new Date();
+  const sec=d.getHours()*60+d.getMinutes();
+  if(sec!==lastSec){
+    lastSec=sec;
+    $('clockTxt').textContent = fmt2(d.getHours())+':'+fmt2(d.getMinutes());
+    const p=phaseOf(d.getHours());
+    $('phaseIcon').textContent = p==='night'?'🌙':p==='dawn'?'🌅':p==='dusk'?'🌇':'☀️';
+    const w=currentWeather();
+    $('weatherIcon').textContent = w==='cold'?'❄️':w==='hot'?'🔥':'';
+  }
+  // 情境按钮
+  const t = (uiLock||gathering)?null:nearestTarget();
+  const btn=$('actBtn');
+  if(t){
+    btn.classList.add('show');
+    if(t.kind==='node'){
+      $('actTxt').textContent='采 集';
+      $('actSub').textContent = NODE_META[t.n.type].label+' · 体力-'+gatherCost(t.n);
+    } else {
+      $('actTxt').textContent='进 入';
+      $('actSub').textContent = t.b.name;
+    }
+  } else btn.classList.remove('show');
+  // 采集进度
+  if(gathering){
+    const p=Math.min(1,(performance.now()-gathering.t0)/gathering.dur);
+    $('gatherFill').style.width=(p*100)+'%';
+    if(p>=1) finishGather();
+  }
+}
+
+/* ================= 主循环 ================= */
+let lastT=performance.now();
+function loop(t){
+  const dt=Math.min(.05,(t-lastT)/1000); lastT=t;
+  if(!uiLock && !gathering){
+    let vx=joy.vx, vy=joy.vy;
+    if(keys['w']||keys['arrowup']) vy=-1; if(keys['s']||keys['arrowdown']) vy=1;
+    if(keys['a']||keys['arrowleft']) vx=-1; if(keys['d']||keys['arrowright']) vx=1;
+    const len=Math.hypot(vx,vy);
+    if(len>0.15){
+      vx/=Math.max(1,len); vy/=Math.max(1,len);
+      const sp=3;
+      const nx=player.x+vx*sp*dt;
+      if(!solidForPlayer(nx,player.y)) player.x=nx;
+      const ny=player.y+vy*sp*dt;
+      if(!solidForPlayer(player.x,ny)) player.y=ny;
+      player.moving=true; player.anim+=dt;
+      if(Math.abs(vx)>Math.abs(vy)) player.dir = vx>0?1:0; else player.dir = vy>0?3:2;
+    } else player.moving=false;
+  } else player.moving=false;
+  render(); updateHUD();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* 自动存档 */
+setInterval(()=>{ syncStam(); save(); }, 5000);
+addEventListener('beforeunload',()=>{ syncStam(); save(); });
+
+/* 首次提示 */
+toast('摇杆 / WASD 移动 · 靠近资源点按 E 或点「采集」');
+</script>
+</body>
+</html>
