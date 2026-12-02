@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>野人江湖 v0.6.1</title>
+<title>野人江湖 v0.6.2</title>
 <style>
   :root {
     --cream:#FBF6EC; --ink:#453B30; --muted:#8C7A63; --main:#7A563B; --mainD:#5f4028;
@@ -120,6 +120,19 @@
   #photoHint { position:absolute; left:50%; top:12px; transform:translateX(-50%); color:#FDF9F1;
     font-family:var(--f-hand); font-size:16px; letter-spacing:4px; text-shadow:0 1px 3px rgba(0,0,0,.5); }
 
+  /* 欢迎留言板 */
+  #welcome { position:absolute; inset:0; background:rgba(40,30,20,.45); z-index:28; display:none; align-items:center; justify-content:center; }
+  #welcome.open { display:flex; }
+  .wcard { width:min(360px,80%); background:var(--cream); border:1px solid var(--line); border-radius:20px;
+    box-shadow:0 12px 40px rgba(69,59,48,.35); padding:26px 24px 20px; text-align:center; }
+  .wmark { font-size:34px; }
+  .wtitle { font-family:var(--f-hand); font-size:24px; letter-spacing:6px; margin-top:6px; }
+  .wmsg { font-size:14px; color:#5C5142; line-height:1.8; margin:12px 4px 18px; }
+  .wcheck { display:flex; align-items:center; justify-content:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer; }
+  .wcheck input { width:16px; height:16px; accent-color:var(--main); cursor:pointer; }
+  .wbtn { margin-top:18px; width:100%; height:46px; border:none; border-radius:18px; background:var(--main); color:#FDF9F1;
+    font-family:var(--f-hand); font-size:18px; letter-spacing:6px; cursor:pointer; }
+
   /* 横屏提示 */
   #rotate { position:absolute; inset:0; background:#1a1511; z-index:99; display:none; align-items:center;
     justify-content:center; flex-direction:column; gap:14px; color:var(--cream); }
@@ -153,6 +166,16 @@
   <div id="photoHint">取 景</div>
   <button id="photoCancel">取消</button>
   <div id="shutter"></div>
+</div>
+
+<div id="welcome">
+  <div class="wcard">
+    <div class="wmark">🌿</div>
+    <div class="wtitle">野人江湖</div>
+    <div class="wmsg">欢迎来到野人江湖，请随意探索资源，享受生活吧</div>
+    <label class="wcheck"><input type="checkbox" id="wcheck"><span>下次不再提示</span></label>
+    <button class="wbtn" id="wclose">开始探索</button>
+  </div>
 </div>
 
 <div id="drawer">
@@ -288,7 +311,7 @@ function solidForPlayer(px,py){
 /* ================= 存档 ================= */
 const SAVE_KEY = 'yrjh_save_v1';
 let S = null;
-function defaultSave(){ return { stamina:100, stamTs:now(), coin:0, silver:0, equipped:false, bag:[], wh:[], nodeTs:{}, night:{date:'',harvested:[]}, album:[] }; }
+function defaultSave(){ return { stamina:100, stamTs:now(), coin:0, silver:0, equipped:false, bag:[], wh:[], nodeTs:{}, night:{date:'',harvested:[]}, album:[], welcomeHide:false }; }
 function loadSave(){
   try{ const raw = localStorage.getItem(SAVE_KEY); if(raw){ S = Object.assign(defaultSave(), JSON.parse(raw)); return; } }catch(e){}
   S = defaultSave();
@@ -854,8 +877,13 @@ requestAnimationFrame(loop);
 setInterval(()=>{ syncStam(); save(); }, 5000);
 addEventListener('beforeunload',()=>{ syncStam(); save(); });
 
-/* 首次提示 */
-toast('摇杆 / WASD 移动 · 靠近资源点按 E 或点「采集」· v0.6.1');
+/* 首次进入欢迎留言板 */
+if(!S.welcomeHide){ $('welcome').classList.add('open'); uiLock=true; }
+$('wclose').addEventListener('click',()=>{
+  if($('wcheck').checked){ S.welcomeHide=true; save(); }
+  $('welcome').classList.remove('open'); uiLock=false;
+  toast('摇杆 / WASD 移动 · 靠近资源点按 E 或点「采集」· v0.6.2');
+});
 </script>
 </body>
 </html>
